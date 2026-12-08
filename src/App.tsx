@@ -607,6 +607,13 @@ export function App() {
         </div>
       </main>
 
+      <footer className="border-t border-slate-200/80 bg-white/80 py-3.5 px-4 text-center">
+        <p className="text-xs text-slate-600">
+          Zero-stress exam uploads for medicos — built by a proud developer &amp; medico husband{' '}
+          <span aria-hidden="true" className="text-rose-500">❤️</span>
+        </p>
+      </footer>
+
       <SuccessModal info={celebration} onClose={() => setCelebration(null)} />
     </div>
   );

@@ -93,6 +93,10 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({ info, onClose }) => 
         >
           Continue
         </button>
+
+        <p className="mt-3 text-[11px] text-slate-400">
+          Zero-stress exam uploads for medicos — built by a proud developer &amp; medico husband ❤️
+        </p>
       </div>
     </div>
   );
