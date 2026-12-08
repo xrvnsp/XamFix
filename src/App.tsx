@@ -20,6 +20,7 @@ import { OutputPanel } from './components/OutputPanel';
 import { ExamKitBar, type SavedKitItem } from './components/ExamKitBar';
 import { BlurText } from './components/reactbits/BlurText';
 import { ShinyText } from './components/reactbits/ShinyText';
+import { SuccessModal, type DownloadCelebrationInfo } from './components/SuccessModal';
 import {
   processAndCompressImage,
   type EditSettings,
@@ -130,6 +131,8 @@ export function App() {
   useEffect(() => {
     kitItemsRef.current = kitItems;
   }, [kitItems]);
+
+  const [celebration, setCelebration] = useState<DownloadCelebrationInfo | null>(null);
 
   const updateSettings = useCallback(
     (patch: Partial<EditSettings>) => {
@@ -330,7 +333,14 @@ export function App() {
 
   const handleDownloadCurrent = () => {
     if (!activeResult) return;
-    triggerDownload(activeResult.blob, `${activeSlot.defaultFilename}.jpg`);
+    const filename = `${activeSlot.defaultFilename}.jpg`;
+    triggerDownload(activeResult.blob, filename);
+    setCelebration({
+      examName: selectedExam.name,
+      fileName: filename,
+      detailLine: `${activeResult.widthPx}×${activeResult.heightPx} px · ${activeResult.sizeKB.toFixed(1)} KB · ${activeSlot.dpi} DPI`,
+      isKit: false,
+    });
   };
 
   const handleSaveToKit = () => {
@@ -376,13 +386,31 @@ export function App() {
     });
   };
 
+  const handleDownloadKitItem = (item: SavedKitItem) => {
+    triggerDownload(item.blob, item.filename);
+    setCelebration({
+      examName: item.examName,
+      fileName: item.filename,
+      detailLine: `${item.widthPx}×${item.heightPx} px · ${item.sizeKB.toFixed(1)} KB`,
+      isKit: false,
+    });
+  };
+
   const handleDownloadKitZip = async () => {
     if (currentExamKitItems.length === 0) return;
     const zipBlob = await createZipBlob(
       currentExamKitItems.map((i) => ({ filename: i.filename, blob: i.blob }))
     );
     const safeExamName = selectedExam.name.replace(/[^a-z0-9]+/gi, '_');
-    triggerDownload(zipBlob, `${safeExamName}_Exam_Kit.zip`);
+    const zipFilename = `${safeExamName}_Exam_Kit.zip`;
+    triggerDownload(zipBlob, zipFilename);
+    const totalKB = currentExamKitItems.reduce((sum, i) => sum + i.sizeKB, 0);
+    setCelebration({
+      examName: selectedExam.name,
+      fileName: zipFilename,
+      detailLine: `${currentExamKitItems.length} ${currentExamKitItems.length === 1 ? 'file' : 'files'} bundled · ${totalKB.toFixed(1)} KB total`,
+      isKit: true,
+    });
   };
 
   const isSavedInKit = currentExamKitItems.some((item) => item.slotId === activeSlot.id);
@@ -565,7 +593,7 @@ export function App() {
               examName={selectedExam.name}
               slots={selectedExam.slots}
               savedItems={currentExamKitItems}
-              onDownloadItem={(item) => triggerDownload(item.blob, item.filename)}
+              onDownloadItem={handleDownloadKitItem}
               onRemoveItem={handleRemoveFromKit}
               onDownloadZip={handleDownloadKitZip}
               onSelectSlot={handleSelectSlot}
@@ -573,6 +601,8 @@ export function App() {
           </div>
         </div>
       </main>
+
+      <SuccessModal info={celebration} onClose={() => setCelebration(null)} />
     </div>
   );
 }
