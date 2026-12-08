@@ -7,17 +7,24 @@ import {
   Sparkles,
   CheckCircle2,
   ClipboardPaste,
+  Share2,
+  Check,
+  Repeat,
 } from 'lucide-react';
 import {
+  EXAM_CORES,
   MEDICAL_EXAMS,
+  getDefaultCoreForExam,
   type DocumentKind,
   type DocumentSlotSpec,
   type ExamCategory,
+  type ExamCoreId,
 } from './data/exams';
 import { ExamSidebar } from './components/ExamSidebar';
 import { CropWorkspace } from './components/CropWorkspace';
 import { OutputPanel } from './components/OutputPanel';
 import { ExamKitBar, type SavedKitItem } from './components/ExamKitBar';
+import { OnboardingPicker } from './components/OnboardingPicker';
 import { BlurText } from './components/reactbits/BlurText';
 import { ShinyText } from './components/reactbits/ShinyText';
 import { SuccessModal, type DownloadCelebrationInfo } from './components/SuccessModal';
@@ -68,9 +75,91 @@ const KIND_ICON: Record<DocumentKind, React.ReactNode> = {
   thumb: <Fingerprint className="w-4 h-4" />,
 };
 
+const STORAGE_CORE_KEY = 'xamfix_core';
+const STORAGE_EXAM_KEY = 'xamfix_exam';
+
+interface InitialNavState {
+  coreId: ExamCoreId;
+  examId: string;
+  showOnboarding: boolean;
+  onboardingCore: ExamCoreId | null;
+}
+
+function getInitialNavState(): InitialNavState {
+  if (typeof window === 'undefined') {
+    return { coreId: 'medical', examId: 'neet-pg', showOnboarding: false, onboardingCore: null };
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const examParam = params.get('exam')?.trim().toLowerCase();
+  const coreParam = params.get('core')?.trim().toLowerCase() as ExamCoreId | undefined;
+
+  const validCore = EXAM_CORES.find((c) => c.id === coreParam)?.id ?? null;
+
+  if (examParam) {
+    const matchedExam = MEDICAL_EXAMS.find((e) => e.id === examParam);
+    if (matchedExam) {
+      const resolvedCore = validCore ?? getDefaultCoreForExam(matchedExam.id);
+      try {
+        window.localStorage.setItem(STORAGE_CORE_KEY, resolvedCore);
+        window.localStorage.setItem(STORAGE_EXAM_KEY, matchedExam.id);
+      } catch {
+        // ignore storage restrictions
+      }
+      return {
+        coreId: resolvedCore,
+        examId: matchedExam.id,
+        showOnboarding: false,
+        onboardingCore: null,
+      };
+    }
+  }
+
+  if (validCore) {
+    return {
+      coreId: validCore,
+      examId: EXAM_CORES.find((c) => c.id === validCore)?.examIds[0] ?? 'neet-pg',
+      showOnboarding: true,
+      onboardingCore: validCore,
+    };
+  }
+
+  try {
+    const savedExamId = window.localStorage.getItem(STORAGE_EXAM_KEY);
+    const savedCoreId = window.localStorage.getItem(STORAGE_CORE_KEY) as ExamCoreId | null;
+    if (savedExamId && MEDICAL_EXAMS.some((e) => e.id === savedExamId)) {
+      const resolvedCore =
+        savedCoreId && EXAM_CORES.some((c) => c.id === savedCoreId)
+          ? savedCoreId
+          : getDefaultCoreForExam(savedExamId);
+      return {
+        coreId: resolvedCore,
+        examId: savedExamId,
+        showOnboarding: false,
+        onboardingCore: null,
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  return {
+    coreId: 'medical',
+    examId: 'neet-pg',
+    showOnboarding: true,
+    onboardingCore: null,
+  };
+}
+
 export function App() {
+  const [initialNav] = useState<InitialNavState>(() => getInitialNavState());
   const [selectedCategory, setSelectedCategory] = useState<ExamCategory>('all');
-  const [selectedExamId, setSelectedExamId] = useState<string>('neet-pg');
+  const [selectedCoreId, setSelectedCoreId] = useState<ExamCoreId>(initialNav.coreId);
+  const [selectedExamId, setSelectedExamId] = useState<string>(initialNav.examId);
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(initialNav.showOnboarding);
+  const [onboardingCore, setOnboardingCore] = useState<ExamCoreId | null>(initialNav.onboardingCore);
+  const [hasCompletedSetup, setHasCompletedSetup] = useState<boolean>(!initialNav.showOnboarding);
+  const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const selectedExam = useMemo(
@@ -147,9 +236,28 @@ export function App() {
     [slotKey, activeSlot]
   );
 
-  const handleSelectExam = (examId: string) => {
+  const persistSelection = useCallback((coreId: ExamCoreId, examId: string) => {
+    try {
+      window.localStorage.setItem(STORAGE_CORE_KEY, coreId);
+      window.localStorage.setItem(STORAGE_EXAM_KEY, examId);
+      const url = new URL(window.location.href);
+      url.searchParams.set('exam', examId);
+      url.searchParams.delete('core');
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // ignore storage/history restrictions
+    }
+  }, []);
+
+  const handleSelectExam = (examId: string, explicitCore?: ExamCoreId) => {
     const exam = MEDICAL_EXAMS.find((e) => e.id === examId);
+    const nextCore = explicitCore ?? getDefaultCoreForExam(examId);
+    setSelectedCoreId(nextCore);
     setSelectedExamId(examId);
+    setShowOnboarding(false);
+    setHasCompletedSetup(true);
+    persistSelection(nextCore, examId);
+
     if (exam) {
       // Try keeping same slot kind/id if available
       const matching =
@@ -165,6 +273,18 @@ export function App() {
           maxKB: matching.maxKB,
         });
       }
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    const shareUrl = `${window.location.origin}/?exam=${encodeURIComponent(selectedExam.id)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // fallback: ensure URL bar reflects ?exam=
+      persistSelection(selectedCoreId, selectedExam.id);
     }
   };
 
@@ -419,6 +539,22 @@ export function App() {
   };
 
   const isSavedInKit = currentExamKitItems.some((item) => item.slotId === activeSlot.id);
+  const nextPendingSlot = useMemo(
+    () =>
+      selectedExam.slots.find(
+        (slot) =>
+          slot.id !== activeSlot.id &&
+          !currentExamKitItems.some((saved) => saved.slotId === slot.id)
+      ) ?? null,
+    [selectedExam.slots, activeSlot.id, currentExamKitItems]
+  );
+  const allSlotsSaved =
+    selectedExam.slots.length > 0 &&
+    selectedExam.slots.every((slot) =>
+      currentExamKitItems.some((saved) => saved.slotId === slot.id)
+    );
+  const activeCoreLabel =
+    EXAM_CORES.find((c) => c.id === selectedCoreId)?.label ?? 'Medical';
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
@@ -463,6 +599,16 @@ export function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+        {showOnboarding ? (
+          <OnboardingPicker
+            selectedCoreId={onboardingCore}
+            onSelectCore={(coreId) => setOnboardingCore(coreId)}
+            onBackToCores={() => setOnboardingCore(null)}
+            onSelectExam={(coreId, examId) => handleSelectExam(examId, coreId)}
+            canDismiss={hasCompletedSetup}
+            onDismiss={() => setShowOnboarding(false)}
+          />
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Column: Categorized Exam Selector */}
           <div className="lg:col-span-3">
@@ -478,6 +624,52 @@ export function App() {
 
           {/* Right Area: Active Exam Studio */}
           <div className="lg:col-span-9 space-y-5">
+            {/* Compact Core -> Exam Context Bar */}
+            <div className="bg-white border border-slate-200/90 rounded-2xl px-4 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs min-w-0">
+                <span className="font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">
+                  {activeCoreLabel}
+                </span>
+                <span className="text-slate-400">▸</span>
+                <span className="font-bold text-slate-900 truncate">{selectedExam.name}</span>
+                <span className="text-[11px] text-slate-400 hidden sm:inline">
+                  ({selectedExam.body})
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCopyShareLink}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                  title="Copy direct exam link to share in WhatsApp/Telegram"
+                >
+                  {copiedLink ? (
+                    <>
+                      <Check className="w-3 h-3 text-emerald-600" />
+                      <span className="text-emerald-700">Link Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-3 h-3 text-teal-600" />
+                      <span>Share Exam</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOnboardingCore(null);
+                    setShowOnboarding(true);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+                >
+                  <Repeat className="w-3 h-3 text-teal-400" />
+                  Change
+                </button>
+              </div>
+            </div>
+
             {/* Exam Header & Document Slot Tabs */}
             <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
@@ -589,6 +781,13 @@ export function App() {
                   onDownload={handleDownloadCurrent}
                   onSaveToKit={handleSaveToKit}
                   isSavedInKit={isSavedInKit}
+                  nextPendingSlot={nextPendingSlot}
+                  allSlotsSaved={allSlotsSaved}
+                  onGoToNextSlot={(slotId) => {
+                    handleSelectSlot(slotId);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onDownloadKitZip={handleDownloadKitZip}
                 />
               </div>
             </div>
@@ -605,6 +804,7 @@ export function App() {
             />
           </div>
         </div>
+        )}
       </main>
 
       <footer className="border-t border-slate-200/80 bg-white/80 py-3.5 px-4 text-center">

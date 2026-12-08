@@ -7,6 +7,8 @@ import {
   FileCheck2,
   Info,
   Gauge,
+  ArrowRight,
+  Archive,
 } from 'lucide-react';
 import type { DocumentSlotSpec } from '../data/exams';
 import type { ProcessedResult } from '../utils/imageProcessor';
@@ -31,6 +33,10 @@ interface OutputPanelProps {
   onDownload: () => void;
   onSaveToKit: () => void;
   isSavedInKit: boolean;
+  nextPendingSlot?: DocumentSlotSpec | null;
+  allSlotsSaved?: boolean;
+  onGoToNextSlot?: (slotId: string) => void;
+  onDownloadKitZip?: () => void;
 }
 
 export const OutputPanel: React.FC<OutputPanelProps> = ({
@@ -49,6 +55,10 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
   onDownload,
   onSaveToKit,
   isSavedInKit,
+  nextPendingSlot = null,
+  allSlotsSaved = false,
+  onGoToNextSlot,
+  onDownloadKitZip,
 }) => {
   const sizeOk = result ? result.sizeKB >= minKB && result.sizeKB <= maxKB : false;
   const dimsOk = result
@@ -329,6 +339,41 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
               </button>
             </div>
           </ClickSpark>
+
+          {/* Guided Next-Slot Nudge */}
+          {isSavedInKit && nextPendingSlot && onGoToNextSlot && (
+            <button
+              type="button"
+              onClick={() => onGoToNextSlot(nextPendingSlot.id)}
+              className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100/90 border border-teal-200 text-left transition cursor-pointer group"
+            >
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-teal-700">
+                  Saved to {examName} Kit
+                </p>
+                <p className="text-xs font-bold text-teal-950">
+                  Next: Prepare {nextPendingSlot.shortLabel} →
+                </p>
+              </div>
+              <ArrowRight className="w-4 h-4 text-teal-700 group-hover:translate-x-0.5 transition shrink-0" />
+            </button>
+          )}
+
+          {isSavedInKit && !nextPendingSlot && allSlotsSaved && onDownloadKitZip && (
+            <button
+              type="button"
+              onClick={onDownloadKitZip}
+              className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-left transition cursor-pointer group"
+            >
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                  All Documents Ready
+                </p>
+                <p className="text-xs font-bold">Download Complete {examName} Kit (.zip)</p>
+              </div>
+              <Archive className="w-4 h-4 text-teal-400 shrink-0" />
+            </button>
+          )}
 
           <PrivacyStamp compact />
         </div>

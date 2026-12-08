@@ -43,6 +43,52 @@ export interface MedicalExamPreset {
   slots: DocumentSlotSpec[];
 }
 
+export type ExamCoreId = 'medical' | 'dental' | 'nursing' | 'custom';
+
+export interface ExamCore {
+  id: ExamCoreId;
+  label: string;
+  tagline: string;
+  examples: string;
+  examIds: string[];
+}
+
+export const EXAM_CORES: ExamCore[] = [
+  {
+    id: 'medical',
+    label: 'Medical',
+    tagline: 'MBBS, PG, Super Specialty & Govt',
+    examples: 'NEET PG · INI-CET · NEET UG · FMGE · UPSC CMS',
+    examIds: ['neet-pg', 'ini-cet', 'neet-ug', 'fmge', 'neet-ss', 'upsc-cms'],
+  },
+  {
+    id: 'dental',
+    label: 'Dental',
+    tagline: 'BDS, MDS & Defence Dental',
+    examples: 'NEET MDS · INI-CET MDS · Army Dental Corps · BDS',
+    examIds: ['neet-mds', 'ini-cet-mds', 'army-dental-corps', 'neet-ug'],
+  },
+  {
+    id: 'nursing',
+    label: 'Nursing & Allied',
+    tagline: 'NORCET, B.Sc Nursing & Paramedical',
+    examples: 'AIIMS NORCET · AIIMS B.Sc / Paramedical',
+    examIds: ['aiims-norcet', 'aiims-ug'],
+  },
+  {
+    id: 'custom',
+    label: 'Custom Spec',
+    tagline: 'State Counselling, MCC & Any Portal',
+    examples: 'Set custom width, height & KB limits',
+    examIds: ['custom-spec'],
+  },
+];
+
+export function getDefaultCoreForExam(examId: string): ExamCoreId {
+  const found = EXAM_CORES.find((c) => c.examIds.includes(examId));
+  return found ? found.id : 'medical';
+}
+
 export const EXAM_CATEGORIES: { id: ExamCategory; label: string; description: string }[] = [
   { id: 'all', label: 'All Exams', description: 'Complete medical & dental preset library' },
   { id: 'pg', label: 'Medical PG & SS', description: 'NEET PG, INI-CET, NEET SS' },
