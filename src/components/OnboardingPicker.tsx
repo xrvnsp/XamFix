@@ -95,8 +95,30 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
               {activeCore
                 ? 'Tap an exam to load its exact photo, signature & thumb dimensions and KB rules.'
-                : 'Pick your core stream once — we remember it for your next visit.'}
+                : 'Pick your stream below — we remember it for your next visit.'}
             </p>
+
+            {!activeCore && (
+              <div className="mt-3 p-3 rounded-2xl bg-teal-50/70 border border-teal-200/80">
+                <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                  <strong>What XamFix does:</strong> Crop photos, clean shadowed phone-camera paper for signatures &amp; thumbprints, add Name &amp; DOP slates, and auto-compress to exact portal KB &amp; DPI limits — 100% locally in your browser.
+                </p>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-teal-800 border border-teal-200">
+                    Exact px &amp; KB Compressor
+                  </span>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-teal-800 border border-teal-200">
+                    Paper Whitener &amp; Ink Boost
+                  </span>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-teal-800 border border-teal-200">
+                    Name &amp; Date Slate
+                  </span>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-teal-800 border border-teal-200">
+                    Exam Kit (.zip)
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
           {canDismiss && onDismiss && (

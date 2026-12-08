@@ -1,21 +1,58 @@
-# XamFix — Medical Exam Photo, Signature & Thumb Resizer
+# XamFix — Medical & Dental Exam Photo, Signature & Thumb Resizer
 
-**XamFix** is a 100% client-side, privacy-first web application built for medical aspirants (**NEET PG, INI-CET, NEET UG, FMGE, NEET SS, AIIMS NORCET, UPSC CMS, AIIMS B.Sc/Paramedical**) to crop, enhance, and compress application uploads to exact portal specifications.
+**Live Website:** **[https://xamfix.pages.dev/](https://xamfix.pages.dev/)**
+
+**XamFix** is a 100% client-side, zero-upload web app built for medical, dental, and nursing aspirants to crop, enhance, and compress application photographs, signatures, postcards, and thumb impressions to exact official portal specifications.
+
+> *Zero-stress exam uploads for medicos — built by a proud medico's husband ❤️*
+
+---
+
+## Screenshots
+
+### 1. 2-Step Stream & Exam Onboarding
+First-time visitors pick their stream (**Medical**, **Dental**, **Nursing & Allied**, or **Custom Spec**) and exam in two taps—saved automatically in `localStorage` for return visits, with direct shareable links (`?exam=neet-pg`, `?exam=neet-mds`, `?exam=ini-cet`).
+
+![XamFix 2-Step Onboarding](docs/screenshots/onboarding.png)
+
+### 2. Interactive Cropper, Touch-Up & Live Compliance Studio (Desktop)
+Includes an aspect-locked WYSIWYG cropper, 80% face-coverage silhouette guide, Name & Date of Photograph (DOP) slate, Paper Whitener & Ink Boost, high-visibility sliders, exact-KB JPEG compression, and an **Exam Kit (.zip)** bundler.
+
+![XamFix Desktop Studio](docs/screenshots/studio-desktop.png)
+
+### 3. Mobile-Responsive View
+Clean mobile layout with compact exam chips, responsive crop frames, and one-tap **Share Exam** links.
+
+![XamFix Mobile View](docs/screenshots/mobile-view.png)
+
+---
+
+## Supported Exam Presets
+
+| Stream | Exams Included |
+| :--- | :--- |
+| **Medical** | `NEET PG` (NBEMS), `INI-CET` (AIIMS), `NEET UG (MBBS / BDS)` (NTA — Passport, Postcard 4×6", Signature, 10 Fingers), `FMGE` (NBEMS), `NEET SS` (NBEMS), `UPSC CMS` (UPSC) |
+| **Dental** | `NEET MDS` (NBEMS), `INI-CET MDS` (AIIMS), `Army Dental Corps (ADC)` (AFMS), `NEET UG (BDS)` (NTA) |
+| **Nursing & Allied** | `AIIMS NORCET` (AIIMS), `AIIMS B.Sc / Paramedical` (AIIMS) |
+| **Custom Spec** | Editable pixel width, height, min/max KB, and DPI for state counselling (MCC, KEA, etc.) |
+
+---
 
 ## Key Features
-- **Categorized Medical Exam Presets**: Preloaded dimensions, DPI, and KB ranges for NBEMS, AIIMS, NTA, and UPSC exams, plus a **Custom Spec** mode.
-- **Interactive WYSIWYG Cropper**: Drag-to-pan, scroll/pinch-to-zoom, 90° rotation, horizontal flip, fine tilt straightening, and toggleable framing guides (80% face silhouette for photos; baseline guide for signatures/thumbs).
-- **Name & Date Slate Overlay**: One-click bottom slate (`Candidate Name` + `DOP`) for INI-CET, NEET UG, and UPSC CMS photographs.
-- **Paper Whitener & Ink Boost**: Turns shadowed phone-camera signature and thumbprint shots into pure `#FFFFFF` white backgrounds while preserving crisp ink.
-- **Exact-KB JPEG Compressor & JFIF DPI Patching**: Binary-searches JPEG quality to land cleanly within `[minKB, maxKB]` and patches JFIF APP0 DPI metadata (`152–300 DPI`).
-- **Exam Kit (.zip) Bundler**: Save prepared Photo, Signature, and Left Thumb files and download them together in one ZIP archive.
-- **Zero-Upload Privacy**: All canvas processing happens locally in the browser; no images ever leave the user's device.
+- **Zero-Server Privacy Guarantee:** All cropping, paper-whitening, Name/DOP slate rendering, and JPEG compression run locally inside your browser—your photos are never saved on any server.
+- **Exact-KB Compression & DPI Metadata:** Binary-searches JPEG quality to land cleanly within each portal's `[minKB, maxKB]` bounds and patches JFIF APP0 DPI headers (`152–300 DPI`).
+- **Paper Whitener & Ink Boost:** Cleans grey phone-camera shadows and ruled lines on signature and thumb-impression scans while preserving crisp black or blue ink.
+- **Name & Date Slate:** Auto-renders a bottom `CANDIDATE NAME` + `DOP` strip for `INI-CET`, `INI-CET MDS`, `NEET UG`, and `UPSC CMS`.
+- **Guided Exam Kit (.zip):** Prompts you through `Photo → Signature → Left Thumb` and bundles ready files into a single `.zip` archive.
+- **Direct Exam Deep Links:** Share `https://xamfix.pages.dev/?exam=ini-cet` or `https://xamfix.pages.dev/?core=dental` directly in WhatsApp/Telegram prep groups.
+
+---
 
 ## Tech Stack
-- React 19 + TypeScript + Vite 8 + Tailwind CSS v4
-- Lightweight custom ReactBits-inspired UI primitives (`BlurText`, `ShinyText`, `SpotlightCard`, `CountUp`)
-- Pure browser Canvas 2D API & zero-dependency ZIP builder
-- Hosted on Cloudflare Workers Static Assets
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Lucide Icons
+- **UI Primitives:** Custom lightweight ReactBits-inspired components (`BlurText`, `ShinyText`, `SpotlightCard`, `CountUp`, `Magnet`, `ClickSpark`)
+- **Processing:** Pure HTML5 Canvas 2D API + zero-dependency browser ZIP builder
+- **Hosting:** Cloudflare Pages (`https://xamfix.pages.dev/`)
 
 ## Local Development
 ```bash
