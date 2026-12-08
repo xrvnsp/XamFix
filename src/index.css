@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {
@@ -82,6 +83,10 @@ input[type='range']::-webkit-slider-runnable-track {
   background: #cbd5e1;
 }
 
+.dark input[type='range']::-webkit-slider-runnable-track {
+  background: #334155;
+}
+
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -111,6 +116,10 @@ input[type='range']::-moz-range-track {
   background: #cbd5e1;
 }
 
+.dark input[type='range']::-moz-range-track {
+  background: #334155;
+}
+
 input[type='range']::-moz-range-thumb {
   width: 20px;
   height: 20px;
@@ -131,6 +140,15 @@ input[type='range']::-moz-range-thumb {
     linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.dark .checkerboard-bg {
+  background-color: #0b1120;
+  background-image:
+    linear-gradient(45deg, #162032 25%, transparent 25%),
+    linear-gradient(-45deg, #162032 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #162032 75%),
+    linear-gradient(-45deg, transparent 75%, #162032 75%);
 }
 
 /* Custom slim scrollbars */

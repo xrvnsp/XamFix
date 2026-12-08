@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#ffffff"/>
+  <!-- Shield silhouette -->
+  <path d="M32 7 L52 14 V31 C52 44 43.5 53 32 57 C20.5 53 12 44 12 31 V14 Z" fill="url(#g4)"/>
+  <!-- Inner X -->
+  <path d="M23 23 L41 41 M41 23 L23 41" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Verified badge -->
+  <circle cx="48" cy="48" r="9" fill="#0f172a" stroke="#ffffff" stroke-width="2.5"/>
+  <path d="M44.5 48 L47 50.5 L51.8 45.5" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

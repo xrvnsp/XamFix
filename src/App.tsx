@@ -10,6 +10,8 @@ import {
   Share2,
   Check,
   Repeat,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import {
   EXAM_CORES,
@@ -77,6 +79,18 @@ const KIND_ICON: Record<DocumentKind, React.ReactNode> = {
 
 const STORAGE_CORE_KEY = 'xamfix_core';
 const STORAGE_EXAM_KEY = 'xamfix_exam';
+const STORAGE_THEME_KEY = 'xamfix_theme';
+
+function getInitialTheme(): 'dark' | 'light' {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    const saved = window.localStorage.getItem(STORAGE_THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'dark';
+}
 
 interface InitialNavState {
   coreId: ExamCoreId;
@@ -152,7 +166,17 @@ function getInitialNavState(): InitialNavState {
 }
 
 export function App() {
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => getInitialTheme());
   const [initialNav] = useState<InitialNavState>(() => getInitialNavState());
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      window.localStorage.setItem(STORAGE_THEME_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
   const [selectedCategory, setSelectedCategory] = useState<ExamCategory>('all');
   const [selectedCoreId, setSelectedCoreId] = useState<ExamCoreId>(initialNav.coreId);
   const [selectedExamId, setSelectedExamId] = useState<string>(initialNav.examId);
@@ -557,24 +581,24 @@ export function App() {
     EXAM_CORES.find((c) => c.id === selectedCoreId)?.label ?? 'Medical';
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+      <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 min-h-14 py-2 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-teal-600 to-cyan-700 text-white flex items-center justify-center shadow-xs font-display font-extrabold text-base sm:text-lg shrink-0 tracking-tight">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-xs font-display font-extrabold text-base sm:text-lg shrink-0 tracking-tight">
               X
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
+                <h1 className="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
                   XamFix
                 </h1>
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 border border-teal-200 whitespace-nowrap">
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 dark:bg-teal-950/70 border border-teal-200 dark:border-teal-800 whitespace-nowrap">
                   <ShinyText text="For Medicos" speed={4} />
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 hidden md:block truncate">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden md:block truncate">
                 <BlurText
                   text="Medical & Dental Exam Photo, Signature & Thumb Resizer · NEET PG, NEET MDS, INI-CET, NEET UG"
                   delay={25}
@@ -584,15 +608,24 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-[11px] font-medium text-slate-600 whitespace-nowrap">
-              <ClipboardPaste className="w-3.5 h-3.5 text-teal-600" />
+            <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
+              <ClipboardPaste className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
               <span>Tip: Paste image with Ctrl+V</span>
             </div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800 whitespace-nowrap">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-green-600 border border-emerald-400/80 text-[11px] font-bold text-white shadow-sm shadow-emerald-950/25 whitespace-nowrap">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-100 shrink-0" />
               <span className="sm:hidden">100% Offline</span>
               <span className="hidden sm:inline">Offline Browser Processing</span>
             </div>
+            <button
+              type="button"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer shrink-0"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
           </div>
         </div>
       </header>
@@ -625,13 +658,15 @@ export function App() {
           {/* Right Area: Active Exam Studio */}
           <div className="lg:col-span-9 space-y-5">
             {/* Compact Core -> Exam Context Bar */}
-            <div className="bg-white border border-slate-200/90 rounded-2xl px-4 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl px-4 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs min-w-0">
-                <span className="font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">
+                <span className="font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/70 border border-teal-200 dark:border-teal-800 px-2 py-0.5 rounded-md">
                   {activeCoreLabel}
                 </span>
                 <span className="text-slate-400">▸</span>
-                <span className="font-bold text-slate-900 truncate">{selectedExam.name}</span>
+                <span className="font-bold text-slate-900 dark:text-white truncate">
+                  {selectedExam.name}
+                </span>
                 <span className="text-[11px] text-slate-400 hidden sm:inline">
                   ({selectedExam.body})
                 </span>
@@ -641,17 +676,17 @@ export function App() {
                 <button
                   type="button"
                   onClick={handleCopyShareLink}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
                   title="Copy direct exam link to share in WhatsApp/Telegram"
                 >
                   {copiedLink ? (
                     <>
-                      <Check className="w-3 h-3 text-emerald-600" />
-                      <span className="text-emerald-700">Link Copied</span>
+                      <Check className="w-3 h-3 text-emerald-500" />
+                      <span className="text-emerald-700 dark:text-emerald-400">Link Copied</span>
                     </>
                   ) : (
                     <>
-                      <Share2 className="w-3 h-3 text-teal-600" />
+                      <Share2 className="w-3 h-3 text-teal-600 dark:text-teal-400" />
                       <span>Share Exam</span>
                     </>
                   )}
@@ -662,33 +697,39 @@ export function App() {
                     setOnboardingCore(null);
                     setShowOnboarding(true);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white transition cursor-pointer"
                 >
-                  <Repeat className="w-3 h-3 text-teal-400" />
+                  <Repeat className="w-3 h-3 text-teal-400 dark:text-white" />
                   Change
                 </button>
               </div>
             </div>
 
             {/* Exam Header & Document Slot Tabs */}
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-lg font-extrabold text-slate-900">{selectedExam.name}</h2>
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                    <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                      {selectedExam.name}
+                    </h2>
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
                       {selectedExam.body}
                     </span>
-                    <span className="text-[11px] text-slate-500">{selectedExam.cycleNote}</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {selectedExam.cycleNote}
+                    </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">{selectedExam.fullName}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    {selectedExam.fullName}
+                  </p>
                 </div>
 
                 {!currentSource && (
                   <button
                     type="button"
                     onClick={handleLoadDemoSample}
-                    className="self-start md:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition cursor-pointer"
+                    className="self-start md:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-800 dark:hover:bg-teal-900/70 transition cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     Load Demo {activeSlot.shortLabel}
@@ -708,11 +749,11 @@ export function App() {
                       onClick={() => handleSelectSlot(slot.id)}
                       className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-left transition cursor-pointer ${
                         isActive
-                          ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-slate-900 text-white border-slate-900 dark:bg-teal-600 dark:border-teal-500 shadow-xs'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700'
                       }`}
                     >
-                      <span className={isActive ? 'text-teal-400' : 'text-slate-500'}>
+                      <span className={isActive ? 'text-teal-400 dark:text-white' : 'text-slate-500 dark:text-slate-400'}>
                         {KIND_ICON[slot.kind]}
                       </span>
                       <div>
@@ -721,14 +762,14 @@ export function App() {
                           {saved && (
                             <CheckCircle2
                               className={`w-3.5 h-3.5 ${
-                                isActive ? 'text-emerald-400' : 'text-emerald-600'
+                                isActive ? 'text-emerald-400 dark:text-emerald-200' : 'text-emerald-600 dark:text-emerald-400'
                               }`}
                             />
                           )}
                         </div>
                         <p
                           className={`text-[10px] font-mono-num ${
-                            isActive ? 'text-slate-300' : 'text-slate-500'
+                            isActive ? 'text-slate-300 dark:text-teal-100' : 'text-slate-500 dark:text-slate-400'
                           }`}
                         >
                           {slot.widthPx}×{slot.heightPx}px · {slot.minKB}–{slot.maxKB} KB
@@ -807,8 +848,8 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200/80 bg-white/80 py-3.5 px-4 text-center">
-        <p className="text-xs text-slate-600">
+      <footer className="border-t border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 py-3.5 px-4 text-center">
+        <p className="text-xs text-slate-600 dark:text-slate-400">
           Zero-stress exam uploads for medicos — built by a proud medico&apos;s husband{' '}
           <span aria-hidden="true" className="text-rose-500">❤️</span>
         </p>

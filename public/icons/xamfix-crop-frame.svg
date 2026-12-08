@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0e7490"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#g2)"/>
+  <!-- Crop viewfinder corners -->
+  <path d="M11 20 V13 C11 11.9 11.9 11 13 11 H20 M44 11 H51 C52.1 11 53 11.9 53 13 V20 M53 44 V51 C53 52.1 52.1 53 51 53 H44 M20 53 H13 C11.9 53 11 52.1 11 51 V44" fill="none" stroke="#99f6e4" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Crisp X -->
+  <path d="M21 21 L43 43 M43 21 L21 43" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linecap="round"/>
+</svg>

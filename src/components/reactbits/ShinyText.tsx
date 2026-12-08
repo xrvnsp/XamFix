@@ -15,7 +15,7 @@ export const ShinyText: React.FC<ShinyTextProps> = ({
 }) => {
   return (
     <span
-      className={`inline-block bg-gradient-to-r from-teal-700 via-teal-400 to-teal-700 bg-[length:200%_100%] bg-clip-text text-transparent ${
+      className={`inline-block bg-gradient-to-r from-emerald-700 via-emerald-400 to-emerald-700 dark:from-emerald-300 dark:via-white dark:to-emerald-300 bg-[length:200%_100%] bg-clip-text text-transparent ${
         disabled ? '' : 'animate-shine'
       } ${className}`}
       style={{ animationDuration: `${speed}s` }}
