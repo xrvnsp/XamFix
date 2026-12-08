@@ -1,20 +1,45 @@
 import type { DocumentKind } from '../data/exams';
 
+const DEMO_MEDICO_PROFILES = [
+  { gender: 'male' as const, name: 'DR. SURYA PRAKASH' },
+  { gender: 'female' as const, name: 'DR. KAYALVIZHI PRAKASH' },
+];
+
 /**
  * Generates clean synthetic demo images locally via Canvas/SVG so medicos can
  * immediately test cropping, paper-whitening, Name/Date slate, and KB compression.
  */
-export function generateDemoImage(kind: DocumentKind): Promise<{ img: HTMLImageElement; filename: string }> {
+export function generateDemoImage(
+  kind: DocumentKind
+): Promise<{ img: HTMLImageElement; filename: string; demoName?: string }> {
   return new Promise((resolve, reject) => {
     let svg = '';
     let filename = 'demo_sample.png';
+    let demoName: string | undefined;
 
     if (kind === 'photo') {
-      filename = 'demo_medico_portrait.png';
+      const profile =
+        DEMO_MEDICO_PROFILES[Math.floor(Math.random() * DEMO_MEDICO_PROFILES.length)];
+      demoName = profile.name;
+      filename =
+        profile.gender === 'female'
+          ? 'demo_dr_kayalvizhi_prakash.png'
+          : 'demo_dr_surya_prakash.png';
+
+      const hairMarkup =
+        profile.gender === 'female'
+          ? `
+            <!-- Long hair back layer + neat top parting -->
+            <path d="M 184 280 C 174 360, 178 465, 205 535 L 395 535 C 422 465, 426 360, 416 280 Z" fill="#1e293b"/>
+            <path d="M 192 292 C 190 172, 248 136, 300 136 C 352 136, 410 172, 408 292 C 384 215, 344 195, 300 198 C 256 195, 216 215, 192 292 Z" fill="#1e293b"/>
+          `
+          : `
+            <path d="M 196 290 C 194 175, 250 140, 305 142 C 370 144, 408 190, 404 290 C 388 220, 355 198, 300 198 C 245 198, 212 222, 196 290 Z" fill="#1e293b"/>
+          `;
+
       svg = `
         <svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750">
           <rect width="600" height="750" fill="#f4f6f8"/>
-          <!-- Subtle studio background gradient -->
           <defs>
             <radialGradient id="bg" cx="50%" cy="40%" r="60%">
               <stop offset="0%" stop-color="#ffffff"/>
@@ -22,6 +47,7 @@ export function generateDemoImage(kind: DocumentKind): Promise<{ img: HTMLImageE
             </radialGradient>
           </defs>
           <rect width="600" height="750" fill="url(#bg)"/>
+          ${profile.gender === 'female' ? '<path d="M 184 280 C 174 360, 178 465, 205 535 L 395 535 C 422 465, 426 360, 416 280 Z" fill="#1e293b"/>' : ''}
           <!-- White medical coat shoulders -->
           <path d="M 90 750 C 105 565, 195 520, 300 520 C 405 520, 495 565, 510 750 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
           <!-- Shirt V-neck & stethoscope hint -->
@@ -36,7 +62,7 @@ export function generateDemoImage(kind: DocumentKind): Promise<{ img: HTMLImageE
           <!-- Face -->
           <ellipse cx="300" cy="305" rx="102" ry="132" fill="#e6b08e"/>
           <!-- Hair -->
-          <path d="M 196 290 C 194 175, 250 140, 305 142 C 370 144, 408 190, 404 290 C 388 220, 355 198, 300 198 C 245 198, 212 222, 196 290 Z" fill="#1e293b"/>
+          ${hairMarkup}
           <!-- Eyebrows & Eyes -->
           <path d="M 235 268 Q 258 256 280 266" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
           <path d="M 320 266 Q 342 256 365 268" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
@@ -51,7 +77,6 @@ export function generateDemoImage(kind: DocumentKind): Promise<{ img: HTMLImageE
       filename = 'demo_signature_phone_scan.png';
       svg = `
         <svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360">
-          <!-- Slightly shadowed off-white paper to demonstrate Clean White Paper tool -->
           <defs>
             <linearGradient id="paper" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#e7e5e4"/>
@@ -60,9 +85,7 @@ export function generateDemoImage(kind: DocumentKind): Promise<{ img: HTMLImageE
             </linearGradient>
           </defs>
           <rect width="800" height="360" fill="url(#paper)"/>
-          <!-- Faint ruled line -->
           <line x1="40" y1="255" x2="760" y2="255" stroke="#cbd5e1" stroke-width="2"/>
-          <!-- Natural running cursive signature in dark blue-black ink -->
           <path d="M 110 235 C 125 130, 175 85, 185 150 C 195 215, 130 250, 195 215 C 245 188, 255 155, 270 185 C 282 208, 295 160, 320 190 C 340 212, 375 110, 390 120 C 402 128, 360 225, 405 210 C 440 198, 460 165, 485 190 C 510 215, 545 140, 560 175 C 572 202, 600 185, 675 182"
                 fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M 145 258 C 260 245, 480 242, 690 252"
@@ -91,7 +114,7 @@ export function generateDemoImage(kind: DocumentKind): Promise<{ img: HTMLImageE
     const img = new Image();
     img.onload = () => {
       URL.revokeObjectURL(url);
-      resolve({ img, filename });
+      resolve({ img, filename, demoName });
     };
     img.onerror = (err) => {
       URL.revokeObjectURL(url);

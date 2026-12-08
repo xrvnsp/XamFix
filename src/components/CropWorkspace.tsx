@@ -619,7 +619,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                     type="text"
                     value={settings.candidateName}
                     onChange={(e) => onChangeSettings({ candidateName: e.target.value })}
-                    placeholder="e.g. DR. ANANYA SHARMA"
+                    placeholder="e.g. DR. SURYA PRAKASH"
                     className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 uppercase"
                   />
                 </div>

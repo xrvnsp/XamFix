@@ -219,13 +219,17 @@ export function App() {
   );
 
   const handleLoadDemoSample = useCallback(async () => {
-    const { img, filename } = await generateDemoImage(activeSlot.kind);
+    const { img, filename, demoName } = await generateDemoImage(activeSlot.kind);
     setSourceByKind((prev) => ({
       ...prev,
       [activeSlot.kind]: { img, filename },
     }));
     setSettingsBySlotKey((prev) => {
       const existing = prev[slotKey] ?? createDefaultSettings(activeSlot);
+      const isExistingDemoOrEmpty =
+        !existing.candidateName ||
+        existing.candidateName === 'DR. SURYA PRAKASH' ||
+        existing.candidateName === 'DR. KAYALVIZHI PRAKASH';
       return {
         ...prev,
         [slotKey]: {
@@ -236,7 +240,8 @@ export function App() {
           rot90: 0,
           tiltDeg: 0,
           flipH: false,
-          candidateName: existing.candidateName || 'DR. ARJUN VERMA',
+          candidateName:
+            demoName && isExistingDemoOrEmpty ? demoName : existing.candidateName,
         },
       };
     });
