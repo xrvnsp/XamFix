@@ -29,8 +29,7 @@ export function generateDemoImage(
       const hairMarkup =
         profile.gender === 'female'
           ? `
-            <!-- Long hair back layer + neat top parting -->
-            <path d="M 184 280 C 174 360, 178 465, 205 535 L 395 535 C 422 465, 426 360, 416 280 Z" fill="#1e293b"/>
+            <!-- Neat top hairline & side parting above forehead -->
             <path d="M 192 292 C 190 172, 248 136, 300 136 C 352 136, 410 172, 408 292 C 384 215, 344 195, 300 198 C 256 195, 216 215, 192 292 Z" fill="#1e293b"/>
           `
           : `
