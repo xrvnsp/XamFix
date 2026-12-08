@@ -29,6 +29,7 @@ const BODY_BADGE_STYLES: Record<ConductingBody, string> = {
   AIIMS: 'bg-cyan-50 text-cyan-700 border-cyan-200',
   NTA: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   UPSC: 'bg-amber-50 text-amber-800 border-amber-200',
+  AFMS: 'bg-lime-50 text-lime-800 border-lime-200',
   Custom: 'bg-slate-100 text-slate-700 border-slate-200',
 };
 
@@ -64,7 +65,7 @@ export const ExamSidebar: React.FC<ExamSidebarProps> = ({
               <Stethoscope className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 leading-tight">Medical Exams</h2>
+              <h2 className="text-sm font-bold text-slate-900 leading-tight">Medical &amp; Dental</h2>
               <p className="text-[11px] text-slate-500">Categorized portal presets</p>
             </div>
           </div>
@@ -95,7 +96,7 @@ export const ExamSidebar: React.FC<ExamSidebarProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search NEET, INI-CET, FMGE..."
+            placeholder="Search NEET, MDS, INI-CET..."
             className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition"
           />
         </div>

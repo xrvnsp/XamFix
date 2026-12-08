@@ -440,7 +440,7 @@ export function App() {
               </div>
               <p className="text-[11px] text-slate-500 hidden md:block truncate">
                 <BlurText
-                  text="Medical Exam Photo, Signature & Thumb Resizer · NEET PG, INI-CET, NEET UG, FMGE"
+                  text="Medical & Dental Exam Photo, Signature & Thumb Resizer · NEET PG, NEET MDS, INI-CET, NEET UG"
                   delay={25}
                 />
               </p>
