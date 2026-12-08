@@ -88,15 +88,20 @@ export const ClickSpark: React.FC<ClickSparkProps> = ({
     const parent = canvas.parentElement;
     if (!parent) return;
 
+    let resizeRaf = 0;
     const resize = () => {
-      canvas.width = parent.clientWidth;
-      canvas.height = parent.clientHeight;
+      if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
+      resizeRaf = window.requestAnimationFrame(() => {
+        canvas.width = parent.clientWidth;
+        canvas.height = parent.clientHeight;
+      });
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(parent);
     return () => {
       ro.disconnect();
+      if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
     };
   }, []);
