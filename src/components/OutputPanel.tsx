@@ -12,6 +12,8 @@ import type { DocumentSlotSpec } from '../data/exams';
 import type { ProcessedResult } from '../utils/imageProcessor';
 import { SpotlightCard } from './reactbits/SpotlightCard';
 import { CountUp } from './reactbits/CountUp';
+import { ClickSpark } from './reactbits/ClickSpark';
+import { PrivacyStamp } from './PrivacyStamp';
 
 interface OutputPanelProps {
   examName: string;
@@ -301,30 +303,34 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
           )}
 
           {/* Action Buttons */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-            <button
-              type="button"
-              disabled={!result}
-              onClick={onDownload}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-40 disabled:pointer-events-none shadow-xs transition cursor-pointer"
-            >
-              <Download className="w-4 h-4" />
-              Download JPG
-            </button>
-            <button
-              type="button"
-              disabled={!result}
-              onClick={onSaveToKit}
-              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
-                isSavedInKit
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
-                  : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              <FolderPlus className="w-4 h-4" />
-              {isSavedInKit ? 'Update in Kit' : 'Save to Exam Kit'}
-            </button>
-          </div>
+          <ClickSpark sparkColor="#0d9488" sparkRadius={24}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                disabled={!result}
+                onClick={onDownload}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-40 disabled:pointer-events-none shadow-xs transition cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                Download JPG
+              </button>
+              <button
+                type="button"
+                disabled={!result}
+                onClick={onSaveToKit}
+                className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
+                  isSavedInKit
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
+                    : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <FolderPlus className="w-4 h-4" />
+                {isSavedInKit ? 'Update in Kit' : 'Save to Exam Kit'}
+              </button>
+            </div>
+          </ClickSpark>
+
+          <PrivacyStamp compact />
         </div>
       </SpotlightCard>
 

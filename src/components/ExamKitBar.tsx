@@ -1,6 +1,7 @@
 import React from 'react';
 import { PackageCheck, Download, Trash2, CheckCircle2, Archive } from 'lucide-react';
 import type { DocumentSlotSpec } from '../data/exams';
+import { ClickSpark } from './reactbits/ClickSpark';
 
 export interface SavedKitItem {
   examId: string;
@@ -53,14 +54,16 @@ export const ExamKitBar: React.FC<ExamKitBarProps> = ({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onDownloadZip}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-xs transition cursor-pointer"
-        >
-          <Archive className="w-4 h-4 text-teal-400" />
-          Download Kit (.zip)
-        </button>
+        <ClickSpark sparkColor="#14b8a6" sparkRadius={24}>
+          <button
+            type="button"
+            onClick={onDownloadZip}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-xs transition cursor-pointer"
+          >
+            <Archive className="w-4 h-4 text-teal-400" />
+            Download Kit (.zip)
+          </button>
+        </ClickSpark>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">

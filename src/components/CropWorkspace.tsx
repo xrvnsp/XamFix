@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { DocumentSlotSpec } from '../data/exams';
 import { SpotlightCard } from './reactbits/SpotlightCard';
+import { PrivacyStamp } from './PrivacyStamp';
 import {
   renderToCanvas,
   SLATE_RATIO,
@@ -285,6 +286,8 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                   Try Demo {slot.shortLabel}
                 </button>
               </div>
+
+              <PrivacyStamp />
             </div>
           ) : (
             <>
