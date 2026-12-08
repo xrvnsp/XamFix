@@ -99,21 +99,24 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
             </p>
 
             {!activeCore && (
-              <div className="mt-3 p-3 rounded-2xl bg-teal-50/70 border border-teal-200/80">
-                <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-                  <strong>What XamFix does:</strong> Crop photos, clean shadowed phone-camera paper for signatures &amp; thumbprints, add Name &amp; DOP slates, and auto-compress to exact portal KB &amp; DPI limits — 100% locally in your browser.
+              <div className="mt-3.5 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white border border-emerald-500 shadow-xs">
+                <p className="text-xs sm:text-[13px] leading-relaxed text-emerald-50">
+                  <strong className="text-white font-bold">
+                    Built for NEET PG, INI-CET, NEET UG, NEET MDS &amp; FMGE:
+                  </strong>{' '}
+                  Resize your passport photo, signature, postcard &amp; thumb impression to exact NBEMS, AIIMS &amp; NTA pixel, DPI, and KB rules — clean shadowed paper, add Name &amp; DOP slates, and download locally in seconds.
                 </p>
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-teal-800 border border-teal-200">
-                    Exact px &amp; KB Compressor
+                <div className="flex flex-wrap gap-1.5 mt-2.5">
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-white/95 text-emerald-800 shadow-2xs">
+                    Photo, Sign &amp; LTI
                   </span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-teal-800 border border-teal-200">
-                    Paper Whitener &amp; Ink Boost
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-white/95 text-emerald-800 shadow-2xs">
+                    Exact KB &amp; DPI
                   </span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-teal-800 border border-teal-200">
-                    Name &amp; Date Slate
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-white/95 text-emerald-800 shadow-2xs">
+                    Clean Paper &amp; Name/DOP
                   </span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-teal-800 border border-teal-200">
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-white/95 text-emerald-800 shadow-2xs">
                     Exam Kit (.zip)
                   </span>
                 </div>
