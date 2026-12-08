@@ -1,11 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <linearGradient id="xf" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0d9488"/>
+    <linearGradient id="xfCropRx" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="55%" stop-color="#0d9488"/>
       <stop offset="100%" stop-color="#0e7490"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#xf)"/>
-  <path d="M19 18 L32 32 L45 18 M19 46 L32 32 L45 46" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="49" cy="15" r="4" fill="#5eead4"/>
+  <rect width="64" height="64" rx="16" fill="url(#xfCropRx)"/>
+  <path
+    d="M10 19 V12 C10 10.9 10.9 10 12 10 H19 M45 10 H52 C53.1 10 54 10.9 54 12 V19 M54 45 V52 C54 53.1 53.1 54 52 54 H45 M19 54 H12 C10.9 54 10 53.1 10 52 V45"
+    fill="none"
+    stroke="#a7f3d0"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
+  <path
+    d="M19 19 V44 M19 19 H29 C34.2 19 37 22 37 26.2 C37 30.4 34.2 33.4 29 33.4 H19 M27 33.4 L45 46.5"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="4.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M45 32.5 L28.5 46.5"
+    fill="none"
+    stroke="#99f6e4"
+    stroke-width="4.6"
+    stroke-linecap="round"
+  />
 </svg>

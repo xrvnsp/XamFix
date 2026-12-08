@@ -27,6 +27,7 @@ import { CropWorkspace } from './components/CropWorkspace';
 import { OutputPanel } from './components/OutputPanel';
 import { ExamKitBar, type SavedKitItem } from './components/ExamKitBar';
 import { OnboardingPicker } from './components/OnboardingPicker';
+import { XamFixLogo } from './components/XamFixLogo';
 import { BlurText } from './components/reactbits/BlurText';
 import { ShinyText } from './components/reactbits/ShinyText';
 import { SuccessModal, type DownloadCelebrationInfo } from './components/SuccessModal';
@@ -586,13 +587,12 @@ export function App() {
       <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 min-h-14 py-2 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-xs font-display font-extrabold text-base sm:text-lg shrink-0 tracking-tight">
-              X
-            </div>
+            <XamFixLogo />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-                  XamFix
+                  <span>Xam</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">Fix</span>
                 </h1>
                 <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 dark:bg-teal-950/70 border border-teal-200 dark:border-teal-800 whitespace-nowrap">
                   <ShinyText text="For Medicos" speed={4} />
