@@ -471,6 +471,64 @@ html.dark[data-xf-theme='pediatrics-sky'] {
   }
 }
 
+@keyframes xfThumbsUpZoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.25) translateY(16px) rotate(-14deg);
+  }
+  36% {
+    opacity: 1;
+    transform: scale(1.42) translateY(-10px) rotate(10deg);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(0.92) translateY(3px) rotate(-4deg);
+  }
+  86% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-1px) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes xfSparklePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(6px);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.2) translateY(-6px);
+  }
+  100% {
+    opacity: 0.75;
+    transform: scale(0.95) translateY(0);
+  }
+}
+
+@keyframes xfHaloPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes xfGlowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 160ms ease-out;
 }
@@ -479,9 +537,29 @@ html.dark[data-xf-theme='pediatrics-sky'] {
   animation: popIn 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.animate-thumbs-zoom {
+  animation: xfThumbsUpZoom 1.12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-sparkle-pop {
+  animation: xfSparklePop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-halo-pulse {
+  animation: xfHaloPulse 3.6s ease-in-out infinite;
+}
+
+.animate-glow-spin {
+  animation: xfGlowSpin 7s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
-  .animate-pop-in {
+  .animate-pop-in,
+  .animate-thumbs-zoom,
+  .animate-sparkle-pop,
+  .animate-halo-pulse,
+  .animate-glow-spin {
     animation: none;
   }
 }
