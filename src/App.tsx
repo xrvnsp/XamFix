@@ -31,6 +31,8 @@ import { XamFixLogo } from './components/XamFixLogo';
 import { BlurText } from './components/reactbits/BlurText';
 import { ShinyText } from './components/reactbits/ShinyText';
 import { SuccessModal, type DownloadCelebrationInfo } from './components/SuccessModal';
+import { PdfCounsellingTool } from './components/PdfCounsellingTool';
+import { FileText } from 'lucide-react';
 import {
   processAndCompressImage,
   type EditSettings,
@@ -58,6 +60,7 @@ function createDefaultSettings(slot: DocumentSlotSpec): EditSettings {
     brightness: 0,
     contrast: 0,
     paperClean: slot.kind === 'photo' ? 0 : 35,
+    bgRemoveStrength: 0,
     pureInkBW: false,
     whiteBorder: false,
     nameDateEnabled: Boolean(slot.supportsNameDate && slot.nameDateDefaultOn),
@@ -183,6 +186,12 @@ export function App() {
   const [selectedExamId, setSelectedExamId] = useState<string>(initialNav.examId);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(initialNav.showOnboarding);
   const [onboardingCore, setOnboardingCore] = useState<ExamCoreId | null>(initialNav.onboardingCore);
+  const [studioMode, setStudioMode] = useState<'photo' | 'pdf'>(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mode') === 'pdf') {
+      return 'pdf';
+    }
+    return 'photo';
+  });
   const [hasCompletedSetup, setHasCompletedSetup] = useState<boolean>(!initialNav.showOnboarding);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -632,7 +641,68 @@ export function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
-        {showOnboarding ? (
+        {/* Studio Mode Switcher */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="XamFix Studio Mode"
+            className="inline-flex items-center p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 border border-slate-300/70 dark:border-slate-700"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={studioMode === 'photo'}
+              onClick={() => setStudioMode('photo')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+                studioMode === 'photo'
+                  ? 'bg-white dark:bg-emerald-950/90 text-slate-900 dark:text-emerald-200 shadow-sm ring-1 ring-slate-200 dark:ring-emerald-600/60'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              <Camera className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>Photo, Sign &amp; Thumb Studio</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={studioMode === 'pdf'}
+              onClick={() => setStudioMode('pdf')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+                studioMode === 'pdf'
+                  ? 'bg-white dark:bg-emerald-950/90 text-slate-900 dark:text-emerald-200 shadow-sm ring-1 ring-slate-200 dark:ring-emerald-600/60'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>Counselling PDF Tool</span>
+              <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                KB + JPG→PDF
+              </span>
+            </button>
+          </div>
+          {studioMode === 'pdf' && (
+            <button
+              type="button"
+              onClick={() => setStudioMode('photo')}
+              className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+            >
+              ← Back to Photo &amp; Signature Studio
+            </button>
+          )}
+        </div>
+
+        {studioMode === 'pdf' ? (
+          <PdfCounsellingTool
+            onDownloaded={(filename, detailLine) =>
+              setCelebration({
+                examName: 'Counselling',
+                fileName: filename,
+                detailLine,
+                isKit: false,
+              })
+            }
+          />
+        ) : showOnboarding ? (
           <OnboardingPicker
             selectedCoreId={onboardingCore}
             onSelectCore={(coreId) => setOnboardingCore(coreId)}

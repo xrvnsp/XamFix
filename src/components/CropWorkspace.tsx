@@ -15,11 +15,14 @@ import {
   User,
   Wand2,
   Sliders,
+  Crop,
+  Eraser,
 } from 'lucide-react';
 import type { DocumentSlotSpec } from '../data/exams';
 import { SpotlightCard } from './reactbits/SpotlightCard';
 import { PrivacyStamp } from './PrivacyStamp';
 import {
+  autoTrimInkTransform,
   renderToCanvas,
   SLATE_RATIO,
   type EditSettings,
@@ -195,6 +198,30 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {sourceImg && slot.kind !== 'photo' && (
+              <button
+                type="button"
+                onClick={() => {
+                  const trim = autoTrimInkTransform(
+                    sourceImg,
+                    targetWidth,
+                    targetHeight,
+                    settings.rot90,
+                    settings.flipH
+                  );
+                  onChangeSettings({
+                    ...trim,
+                    tiltDeg: 0,
+                    paperClean: Math.max(settings.paperClean, 45),
+                  });
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xs transition cursor-pointer whitespace-nowrap"
+                title="Automatically crop and center the signature/thumb ink"
+              >
+                <Crop className="w-3.5 h-3.5" />
+                Auto-Trim Ink
+              </button>
+            )}
             {sourceImg && (
               <button
                 type="button"
@@ -475,6 +502,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                 </h3>
               </div>
               {(settings.paperClean > 0 ||
+                settings.bgRemoveStrength > 0 ||
                 settings.brightness !== 0 ||
                 settings.contrast !== 0 ||
                 settings.pureInkBW) && (
@@ -485,6 +513,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                       brightness: 0,
                       contrast: 0,
                       paperClean: 0,
+                      bgRemoveStrength: 0,
                       pureInkBW: false,
                     })
                   }
@@ -496,6 +525,46 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
             </div>
 
             <div className="space-y-2.5">
+              {slot.kind === 'photo' && (
+                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80">
+                  <div className="flex items-center justify-between text-[11px] mb-1">
+                    <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200">
+                      <Eraser className="w-3.5 h-3.5 text-emerald-500" />
+                      Remove Wall → Pure White
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChangeSettings({
+                          bgRemoveStrength: settings.bgRemoveStrength > 0 ? 0 : 60,
+                        })
+                      }
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-md transition cursor-pointer ${
+                        settings.bgRemoveStrength > 0
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                      }`}
+                    >
+                      {settings.bgRemoveStrength > 0 ? `On (${settings.bgRemoveStrength}%)` : 'Auto Clean'}
+                    </button>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={settings.bgRemoveStrength}
+                    onChange={(e) =>
+                      onChangeSettings({ bgRemoveStrength: parseInt(e.target.value, 10) })
+                    }
+                    className="w-full h-1.5 cursor-pointer"
+                    aria-label="Remove wall background strength"
+                  />
+                  <p className="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">
+                    On-device edge-aware cleaner turns cream/tinted walls pure #FFFFFF white.
+                  </p>
+                </div>
+              )}
+
               <div>
                 <div className="flex justify-between text-[11px] mb-1">
                   <span className="font-medium text-slate-600 dark:text-slate-300">

@@ -1,4 +1,5 @@
 import type { DocumentSlotSpec } from '../data/exams';
+import { removePhotoBackgroundToWhite } from './bgRemover';
 
 export interface EditSettings {
   zoom: number; // 0.5 to 4.0 (1 = cover crop box)
@@ -10,6 +11,7 @@ export interface EditSettings {
   brightness: number; // -40 to 40
   contrast: number; // -40 to 60
   paperClean: number; // 0 to 100 (for signatures/thumbs/white bg)
+  bgRemoveStrength: number; // 0 to 100 (on-device passport wall-to-white removal)
   pureInkBW: boolean; // convert cleaned signature/thumb to crisp B&W
   whiteBorder: boolean;
   nameDateEnabled: boolean;
@@ -294,6 +296,11 @@ export function renderToCanvas(
   ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
   ctx.restore();
 
+  // On-device passport photo wall-to-white background removal (edge-seeded)
+  if (settings.bgRemoveStrength > 0) {
+    removePhotoBackgroundToWhite(ctx, outWidth, outHeight, settings.bgRemoveStrength);
+  }
+
   // Apply paper-clean / brightness / contrast before drawing crisp text slate
   applyPixelEnhancements(ctx, outWidth, outHeight, settings);
 
@@ -459,4 +466,112 @@ export async function processAndCompressImage(
     paddedToMin,
     scaledToFitMax,
   };
+}
+
+/**
+ * Analyzes an uploaded signature or thumb impression image to find the tight
+ * ink bounding box and computes exact zoom, panX, and panY so the ink sits
+ * centered inside the target crop box with clean margins.
+ */
+export function autoTrimInkTransform(
+  img: HTMLImageElement,
+  outWidth: number,
+  outHeight: number,
+  rot90: number,
+  flipH: boolean
+): { zoom: number; panX: number; panY: number } {
+  const isRotatedOdd = Math.abs(rot90) % 2 === 1;
+  const effW = isRotatedOdd ? img.naturalHeight : img.naturalWidth;
+  const effH = isRotatedOdd ? img.naturalWidth : img.naturalHeight;
+
+  const maxSide = 480;
+  const scale = Math.min(1, maxSide / Math.max(effW, effH));
+  const w = Math.max(20, Math.round(effW * scale));
+  const h = Math.max(20, Math.round(effH * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return { zoom: 1, panX: 0, panY: 0 };
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate((rot90 * 90 * Math.PI) / 180);
+  if (flipH) ctx.scale(-1, 1);
+  ctx.scale(scale, scale);
+  ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+  ctx.restore();
+
+  const data = ctx.getImageData(0, 0, w, h).data;
+  const lum = new Float32Array(w * h);
+
+  // Estimate paper background brightness using outer border samples
+  const borderLums: number[] = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const p = i * 4;
+      const l = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+      lum[i] = l;
+      if (x < 4 || x >= w - 4 || y < 4 || y >= h - 4) {
+        borderLums.push(l);
+      }
+    }
+  }
+
+  borderLums.sort((a, b) => a - b);
+  const bgLum = borderLums[Math.floor(borderLums.length * 0.65)] ?? 235;
+  const threshold = Math.max(40, bgLum - 26);
+
+  let minX = w;
+  let maxX = 0;
+  let minY = h;
+  let maxY = 0;
+  let inkCount = 0;
+
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      if (lum[i] < threshold) {
+        // Require at least 1 dark neighbor to ignore 1px dust noise
+        const hasNeighbor =
+          lum[i - 1] < threshold ||
+          lum[i + 1] < threshold ||
+          lum[i - w] < threshold ||
+          lum[i + w] < threshold;
+        if (hasNeighbor) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+          inkCount++;
+        }
+      }
+    }
+  }
+
+  if (inkCount < 12 || maxX <= minX || maxY <= minY) {
+    return { zoom: 1, panX: 0, panY: 0 };
+  }
+
+  // Convert back to effective source pixel coordinates with 10% padding
+  const rawBoxW = (maxX - minX) / scale;
+  const rawBoxH = (maxY - minY) / scale;
+  const boxW = Math.max(10, rawBoxW * 1.14);
+  const boxH = Math.max(10, rawBoxH * 1.18);
+  const cx = ((minX + maxX) / 2) / scale;
+  const cy = ((minY + maxY) / 2) / scale;
+
+  const coverScale = Math.max(outWidth / effW, outHeight / effH);
+  const targetDrawScale = Math.min((outWidth * 0.86) / boxW, (outHeight * 0.82) / boxH);
+  const zoom = Math.max(0.35, Math.min(4.0, Number((targetDrawScale / coverScale).toFixed(2))));
+  const actualDrawScale = coverScale * zoom;
+
+  const panX = Number(((-((cx - effW / 2) * actualDrawScale)) / outWidth).toFixed(4));
+  const panY = Number(((-((cy - effH / 2) * actualDrawScale)) / outHeight).toFixed(4));
+
+  return { zoom, panX, panY };
 }

@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   X,
   Smile,
+  Building2,
 } from 'lucide-react';
 import {
   EXAM_CORES,
@@ -31,6 +32,7 @@ interface OnboardingPickerProps {
 const CORE_ICONS: Record<ExamCoreId, React.ReactNode> = {
   medical: <Stethoscope className="w-5 h-5" />,
   dental: <Smile className="w-5 h-5" />,
+  counselling: <Building2 className="w-5 h-5" />,
   nursing: <HeartPulse className="w-5 h-5" />,
   custom: <SlidersHorizontal className="w-5 h-5" />,
 };
@@ -41,6 +43,11 @@ const BODY_BADGE_STYLES: Record<ConductingBody, string> = {
   NTA: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
   UPSC: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
   AFMS: 'bg-lime-50 text-lime-800 border-lime-200 dark:bg-lime-950/60 dark:text-lime-300 dark:border-lime-800',
+  MCC: 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800',
+  KEA: 'bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800',
+  'CET Cell': 'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800',
+  'DME TN': 'bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800',
+  ESIC: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
   Custom: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
 };
 
@@ -145,7 +152,9 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
               {EXAM_CORES.map((core) => (
                 <SpotlightCard
                   key={core.id}
-                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/60 hover:border-teal-500 dark:hover:border-teal-500 hover:shadow-md transition"
+                  className={`rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/60 hover:border-teal-500 dark:hover:border-teal-500 hover:shadow-md transition ${
+                    core.id === 'custom' ? 'sm:col-span-2' : ''
+                  }`}
                 >
                   <button
                     type="button"
