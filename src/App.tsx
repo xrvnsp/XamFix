@@ -12,6 +12,7 @@ import {
   Repeat,
   Sun,
   Moon,
+  FileText,
 } from 'lucide-react';
 import {
   EXAM_CORES,
@@ -28,11 +29,8 @@ import { OutputPanel } from './components/OutputPanel';
 import { ExamKitBar, type SavedKitItem } from './components/ExamKitBar';
 import { OnboardingPicker } from './components/OnboardingPicker';
 import { XamFixLogo } from './components/XamFixLogo';
-import { BlurText } from './components/reactbits/BlurText';
-import { ShinyText } from './components/reactbits/ShinyText';
 import { SuccessModal, type DownloadCelebrationInfo } from './components/SuccessModal';
 import { PdfCounsellingTool } from './components/PdfCounsellingTool';
-import { FileText } from 'lucide-react';
 import {
   processAndCompressImage,
   type EditSettings,
@@ -591,106 +589,105 @@ export function App() {
     EXAM_CORES.find((c) => c.id === selectedCoreId)?.label ?? 'Medical';
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 min-h-14 py-2 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <XamFixLogo />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-                  <span>Xam</span>
-                  <span className="text-emerald-600 dark:text-emerald-400">Fix</span>
-                </h1>
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 dark:bg-teal-950/70 border border-teal-200 dark:border-teal-800 whitespace-nowrap">
-                  <ShinyText text="For Medicos" speed={4} />
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden md:block truncate">
-                <BlurText
-                  text="Medical & Dental Exam Photo, Signature & Thumb Resizer · NEET PG, NEET MDS, INI-CET, NEET UG"
-                  delay={25}
-                />
-              </p>
-            </div>
+    <div className="min-h-screen flex flex-col bg-[#f5f5f7] text-[#1d1d1f] dark:bg-[#1d1d1f] dark:text-white transition-colors">
+      {/* Row 1: Apple Global Nav (44px, pure black) */}
+      <nav
+        aria-label="Global header"
+        className="bg-black text-white h-11 px-4 sm:px-6 flex items-center justify-between text-[12px] tracking-[-0.12px]"
+      >
+        <div className="max-w-[1440px] w-full mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <XamFixLogo className="w-6 h-6" />
+            <span className="font-semibold text-[14px] tracking-tight text-white whitespace-nowrap">
+              XamFix
+            </span>
+            <span className="hidden sm:inline text-[#cccccc] truncate">
+              Medical &amp; Dental Exam Studio
+            </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
-              <ClipboardPaste className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-              <span>Tip: Paste image with Ctrl+V</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-green-600 border border-emerald-400/80 text-[11px] font-bold text-white shadow-sm shadow-emerald-950/25 whitespace-nowrap">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-100 shrink-0" />
+          <div className="flex items-center gap-4 shrink-0">
+            <span className="hidden lg:inline-flex items-center gap-1.5 text-[#cccccc]">
+              <ClipboardPaste className="w-3.5 h-3.5 text-[#2997ff]" />
+              Paste with Ctrl+V
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[#cccccc]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#2997ff]" />
               <span className="sm:hidden">100% Offline</span>
               <span className="hidden sm:inline">Offline Browser Processing</span>
-            </div>
+            </span>
             <button
               type="button"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-full bg-[#272729] hover:bg-[#3a3a3c] text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
-      </header>
+      </nav>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
-        {/* Studio Mode Switcher */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      {/* Row 2: Frosted Sticky Sub-Nav (52px) */}
+      <header className="sticky top-0 z-30 h-[52px] apple-frosted-bar bg-[#f5f5f7]/80 dark:bg-[#1d1d1f]/80 border-b border-black/[0.08] dark:border-white/[0.1] px-4 sm:px-6 flex items-center">
+        <div className="max-w-[1440px] w-full mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <h1 className="text-[17px] sm:text-[21px] font-semibold tracking-[0.011em] text-[#1d1d1f] dark:text-white truncate">
+              {studioMode === 'pdf'
+                ? 'Counselling PDF'
+                : showOnboarding
+                  ? 'Exam Studio'
+                  : selectedExam.name}
+            </h1>
+            {studioMode === 'photo' && !showOnboarding && (
+              <span className="hidden md:inline text-[12px] text-[#7a7a7a] dark:text-[#cccccc]">
+                {activeCoreLabel}
+              </span>
+            )}
+          </div>
+
           <div
             role="tablist"
             aria-label="XamFix Studio Mode"
-            className="inline-flex items-center p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 border border-slate-300/70 dark:border-slate-700"
+            className="inline-flex items-center gap-1.5 shrink-0"
           >
             <button
               type="button"
               role="tab"
               aria-selected={studioMode === 'photo'}
               onClick={() => setStudioMode('photo')}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-[13px] sm:text-[14px] font-normal active:scale-95 transition-transform cursor-pointer ${
                 studioMode === 'photo'
-                  ? 'bg-white dark:bg-emerald-950/90 text-slate-900 dark:text-emerald-200 shadow-sm ring-1 ring-slate-200 dark:ring-emerald-600/60'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  ? 'bg-[#0066cc] text-white'
+                  : 'bg-transparent text-[#1d1d1f] dark:text-[#cccccc] hover:bg-black/5 dark:hover:bg-white/10'
               }`}
             >
-              <Camera className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>Photo, Sign &amp; Thumb Studio</span>
+              <Camera className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Photo, Sign &amp; Thumb</span>
+              <span className="sm:hidden">Photos</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={studioMode === 'pdf'}
               onClick={() => setStudioMode('pdf')}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-[13px] sm:text-[14px] font-normal active:scale-95 transition-transform cursor-pointer ${
                 studioMode === 'pdf'
-                  ? 'bg-white dark:bg-emerald-950/90 text-slate-900 dark:text-emerald-200 shadow-sm ring-1 ring-slate-200 dark:ring-emerald-600/60'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  ? 'bg-[#0066cc] text-white'
+                  : 'bg-transparent text-[#1d1d1f] dark:text-[#cccccc] hover:bg-black/5 dark:hover:bg-white/10'
               }`}
             >
-              <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>Counselling PDF Tool</span>
-              <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                KB + JPG→PDF
-              </span>
+              <FileText className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Counselling PDF</span>
+              <span className="sm:hidden">PDF</span>
             </button>
           </div>
-          {studioMode === 'pdf' && (
-            <button
-              type="button"
-              onClick={() => setStudioMode('photo')}
-              className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
-            >
-              ← Back to Photo &amp; Signature Studio
-            </button>
-          )}
         </div>
+      </header>
 
+      {/* Main Content */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {studioMode === 'pdf' ? (
           <PdfCounsellingTool
             onDownloaded={(filename, detailLine) =>
@@ -712,7 +709,7 @@ export function App() {
             onDismiss={() => setShowOnboarding(false)}
           />
         ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Categorized Exam Selector */}
           <div className="lg:col-span-3">
             <ExamSidebar
@@ -726,18 +723,18 @@ export function App() {
           </div>
 
           {/* Right Area: Active Exam Studio */}
-          <div className="lg:col-span-9 space-y-5">
-            {/* Compact Core -> Exam Context Bar */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl px-4 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs min-w-0">
-                <span className="font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/70 border border-teal-200 dark:border-teal-800 px-2 py-0.5 rounded-md">
+          <div className="lg:col-span-9 space-y-6">
+            {/* Compact Core -> Exam Context Utility Card */}
+            <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-[14px] min-w-0">
+                <span className="text-[#0066cc] dark:text-[#2997ff] font-semibold">
                   {activeCoreLabel}
                 </span>
-                <span className="text-slate-400">▸</span>
-                <span className="font-bold text-slate-900 dark:text-white truncate">
+                <span className="text-[#7a7a7a]">/</span>
+                <span className="font-semibold text-[#1d1d1f] dark:text-white truncate">
                   {selectedExam.name}
                 </span>
-                <span className="text-[11px] text-slate-400 hidden sm:inline">
+                <span className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc] hidden sm:inline">
                   ({selectedExam.body})
                 </span>
               </div>
@@ -746,17 +743,17 @@ export function App() {
                 <button
                   type="button"
                   onClick={handleCopyShareLink}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-normal bg-[#fafafc] hover:bg-[#f0f0f3] dark:bg-[#2a2a2c] dark:hover:bg-[#3a3a3c] border border-[#e0e0e0] dark:border-white/15 text-[#0066cc] dark:text-[#2997ff] active:scale-95 transition-transform cursor-pointer"
                   title="Copy direct exam link to share in WhatsApp/Telegram"
                 >
                   {copiedLink ? (
                     <>
-                      <Check className="w-3 h-3 text-emerald-500" />
-                      <span className="text-emerald-700 dark:text-emerald-400">Link Copied</span>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Link Copied</span>
                     </>
                   ) : (
                     <>
-                      <Share2 className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+                      <Share2 className="w-3.5 h-3.5" />
                       <span>Share Exam</span>
                     </>
                   )}
@@ -767,30 +764,30 @@ export function App() {
                     setOnboardingCore(null);
                     setShowOnboarding(true);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer"
                 >
-                  <Repeat className="w-3 h-3 text-teal-400 dark:text-white" />
+                  <Repeat className="w-3.5 h-3.5" />
                   Change
                 </button>
               </div>
             </div>
 
-            {/* Exam Header & Document Slot Tabs */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800">
+            {/* Exam Header & Document Slot Switcher */}
+            <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5 sm:p-6">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#f0f0f0] dark:border-white/10">
                 <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.374px] text-[#1d1d1f] dark:text-white">
                       {selectedExam.name}
                     </h2>
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                    <span className="text-[12px] font-normal px-2.5 py-0.5 rounded-full bg-[#f5f5f7] dark:bg-[#2a2a2c] text-[#333333] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/15">
                       {selectedExam.body}
                     </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc]">
                       {selectedExam.cycleNote}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[14px] text-[#7a7a7a] dark:text-[#cccccc] mt-1">
                     {selectedExam.fullName}
                   </p>
                 </div>
@@ -799,7 +796,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={handleLoadDemoSample}
-                    className="self-start md:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-800 dark:hover:bg-teal-900/70 transition cursor-pointer"
+                    className="self-start md:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-normal bg-white dark:bg-transparent text-[#0066cc] dark:text-[#2997ff] border border-[#0066cc] dark:border-[#2997ff] active:scale-95 transition-transform cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     Load Demo {activeSlot.shortLabel}
@@ -807,8 +804,8 @@ export function App() {
                 )}
               </div>
 
-              {/* Document Slot Switcher */}
-              <div className="pt-3.5 flex flex-wrap gap-2">
+              {/* Configurator Slot Pills */}
+              <div className="pt-4 flex flex-wrap gap-2.5">
                 {selectedExam.slots.map((slot) => {
                   const isActive = slot.id === activeSlot.id;
                   const saved = currentExamKitItems.some((i) => i.slotId === slot.id);
@@ -817,31 +814,23 @@ export function App() {
                       key={slot.id}
                       type="button"
                       onClick={() => handleSelectSlot(slot.id)}
-                      className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-left transition cursor-pointer ${
+                      className={`flex items-center gap-2.5 px-4 py-2.5 rounded-full text-left active:scale-95 transition-transform cursor-pointer ${
                         isActive
-                          ? 'bg-slate-900 text-white border-slate-900 dark:bg-teal-600 dark:border-teal-500 shadow-xs'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700'
+                          ? 'bg-white dark:bg-[#2a2a2c] text-[#1d1d1f] dark:text-white border-2 border-[#0071e3]'
+                          : 'bg-[#fafafc] dark:bg-[#252527] text-[#333333] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/15 hover:border-[#0066cc]/60'
                       }`}
                     >
-                      <span className={isActive ? 'text-teal-400 dark:text-white' : 'text-slate-500 dark:text-slate-400'}>
+                      <span className={isActive ? 'text-[#0066cc] dark:text-[#2997ff]' : 'text-[#7a7a7a] dark:text-[#cccccc]'}>
                         {KIND_ICON[slot.kind]}
                       </span>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold">{slot.label}</span>
+                          <span className="text-[13px] font-semibold">{slot.label}</span>
                           {saved && (
-                            <CheckCircle2
-                              className={`w-3.5 h-3.5 ${
-                                isActive ? 'text-emerald-400 dark:text-emerald-200' : 'text-emerald-600 dark:text-emerald-400'
-                              }`}
-                            />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0066cc] dark:text-[#2997ff]" />
                           )}
                         </div>
-                        <p
-                          className={`text-[10px] font-mono-num ${
-                            isActive ? 'text-slate-300 dark:text-teal-100' : 'text-slate-500 dark:text-slate-400'
-                          }`}
-                        >
+                        <p className="text-[11px] font-mono-num text-[#7a7a7a] dark:text-[#cccccc]">
                           {slot.widthPx}×{slot.heightPx}px · {slot.minKB}–{slot.maxKB} KB
                         </p>
                       </div>
@@ -852,7 +841,7 @@ export function App() {
             </div>
 
             {/* 2-Column Editor & Output */}
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
               <div className="xl:col-span-7">
                 <CropWorkspace
                   slot={activeSlot}
@@ -918,10 +907,9 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 py-3.5 px-4 text-center">
-        <p className="text-xs text-slate-600 dark:text-slate-400">
-          Zero-stress exam uploads for medicos — built by a proud medico&apos;s husband{' '}
-          <span aria-hidden="true" className="text-rose-500">❤️</span>
+      <footer className="border-t border-[#e0e0e0] dark:border-white/10 bg-[#f5f5f7] dark:bg-[#252527] py-8 px-4 text-center">
+        <p className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc] tracking-[-0.12px]">
+          Zero-stress exam uploads for medicos — built by a proud medico&apos;s husband ❤️
         </p>
       </footer>
 

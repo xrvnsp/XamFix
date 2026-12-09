@@ -1,7 +1,5 @@
 import React from 'react';
 import { ShieldCheck, Lock } from 'lucide-react';
-import { Magnet } from './reactbits/Magnet';
-import { ShinyText } from './reactbits/ShinyText';
 
 interface PrivacyStampProps {
   compact?: boolean;
@@ -10,18 +8,16 @@ interface PrivacyStampProps {
 export const PrivacyStamp: React.FC<PrivacyStampProps> = ({ compact = false }) => {
   if (compact) {
     return (
-      <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-600 to-green-600 text-white border border-emerald-400/70 shadow-sm shadow-emerald-950/20">
-        <Magnet strength={0.2} padding={20} className="shrink-0">
-          <div className="relative w-10 h-10 rounded-full border-2 border-dashed border-emerald-200 bg-emerald-900/50 flex items-center justify-center -rotate-6 shadow-xs">
-            <ShieldCheck className="w-5 h-5 text-emerald-200" />
-          </div>
-        </Magnet>
+      <div className="flex items-start gap-3 px-4 py-3 rounded-[18px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+        <div className="w-8 h-8 rounded-full bg-white dark:bg-[#2a2a2c] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center shrink-0 mt-0.5">
+          <ShieldCheck className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+        </div>
         <div className="min-w-0">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-white">
+          <p className="text-[12px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
             100% Browser Processed · Never Saved
           </p>
-          <p className="text-[11px] text-emerald-50/95 leading-snug">
-            Your photos, signatures &amp; thumbs never touch any server — all resizing runs locally on your device.
+          <p className="text-[12px] text-[#333333] dark:text-[#cccccc] leading-[1.43] mt-0.5">
+            Your photos, signatures &amp; documents stay on your device — zero server uploads.
           </p>
         </div>
       </div>
@@ -29,24 +25,22 @@ export const PrivacyStamp: React.FC<PrivacyStampProps> = ({ compact = false }) =
   }
 
   return (
-    <div className="mt-4 pt-3.5 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center gap-3 text-left">
-      <Magnet strength={0.22} padding={24} className="shrink-0">
-        <div
-          aria-label="Verified Local Processing Seal"
-          className="relative w-14 h-14 rounded-full border-2 border-dashed border-emerald-500 bg-emerald-600 text-white flex flex-col items-center justify-center -rotate-12 shadow-sm shadow-emerald-950/25 select-none"
-        >
-          <Lock className="w-4 h-4 text-emerald-100" />
-          <span className="text-[7px] font-extrabold uppercase tracking-tighter text-white mt-0.5">
-            NO SERVER
-          </span>
-        </div>
-      </Magnet>
+    <div className="mt-5 pt-4 border-t border-[#f0f0f0] dark:border-white/10 flex items-center justify-center gap-3 text-left">
+      <div
+        aria-label="Verified Local Processing Seal"
+        className="w-11 h-11 rounded-full bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/15 flex flex-col items-center justify-center shrink-0 select-none"
+      >
+        <Lock className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+        <span className="text-[7px] font-semibold uppercase tracking-tight text-[#333333] dark:text-[#cccccc] mt-0.5">
+          LOCAL
+        </span>
+      </div>
       <div className="min-w-0">
-        <p className="text-[11px] font-extrabold uppercase tracking-wider">
-          <ShinyText text="Zero-Server Privacy Guarantee" speed={4} />
+        <p className="text-[12px] font-semibold text-[#1d1d1f] dark:text-white tracking-tight">
+          On-Device Privacy Guarantee
         </p>
-        <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug mt-0.5">
-          Your photos are <strong className="text-slate-900 dark:text-white">not saved on any server</strong> — everything is processed locally inside your browser.
+        <p className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc] leading-snug mt-0.5">
+          Photos are <strong className="font-semibold text-[#1d1d1f] dark:text-white">never saved on any server</strong> — processed locally in your browser.
         </p>
       </div>
     </div>

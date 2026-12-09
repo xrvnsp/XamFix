@@ -18,8 +18,6 @@ import {
   imagesToCompressedPdf,
   type PdfCompressResult,
 } from '../utils/pdfProcessor';
-import { SpotlightCard } from './reactbits/SpotlightCard';
-import { ClickSpark } from './reactbits/ClickSpark';
 import { CountUp } from './reactbits/CountUp';
 import { PrivacyStamp } from './PrivacyStamp';
 
@@ -144,20 +142,20 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
   const underLimit = result ? result.sizeKB <= targetMaxKB : false;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-5">
-      {/* Mode & Preset Header */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+    <div className="max-w-[1068px] mx-auto space-y-6">
+      {/* Header & Target KB Configurator */}
+      <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#f0f0f0] dark:border-white/10">
           <div>
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+            <h2 className="text-[22px] sm:text-[26px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.374px]">
               Counselling PDF Compressor &amp; JPG-to-PDF
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Shrink MBBS/BDS degree, internship, caste &amp; allotment PDFs under MCC (300 KB), MahaCET (500 KB), or KEA limits — 100% locally.
+            <p className="text-[14px] text-[#7a7a7a] dark:text-[#cccccc] mt-1">
+              Shrink degree, internship, caste &amp; allotment PDFs under MCC (300 KB), MahaCET (500 KB), or KEA limits locally.
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl shrink-0 self-start">
+          <div className="inline-flex items-center gap-1.5 bg-[#f5f5f7] dark:bg-[#252527] p-1 rounded-full border border-[#e0e0e0] dark:border-white/10 shrink-0 self-start">
             <button
               type="button"
               onClick={() => {
@@ -165,10 +163,10 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                 setResult(null);
                 setErrorMsg('');
               }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-normal active:scale-95 transition-transform cursor-pointer ${
                 subMode === 'compress-pdf'
-                  ? 'bg-slate-900 text-white dark:bg-teal-600 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-[#0066cc] text-white'
+                  : 'text-[#333333] dark:text-[#cccccc]'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -181,10 +179,10 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                 setResult(null);
                 setErrorMsg('');
               }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-normal active:scale-95 transition-transform cursor-pointer ${
                 subMode === 'images-to-pdf'
-                  ? 'bg-slate-900 text-white dark:bg-teal-600 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-[#0066cc] text-white'
+                  : 'text-[#333333] dark:text-[#cccccc]'
               }`}
             >
               <Images className="w-3.5 h-3.5" />
@@ -193,9 +191,9 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
           </div>
         </div>
 
-        {/* Target KB Quick Presets + Custom Slider */}
-        <div className="pt-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-          <div className="md:col-span-7 flex flex-wrap gap-2">
+        {/* Target KB Configurator Chips + Custom Slider */}
+        <div className="pt-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div className="md:col-span-7 flex flex-wrap gap-2.5">
             {PDF_PRESETS.map((p) => {
               const active = targetMaxKB === p.kb;
               return (
@@ -208,32 +206,26 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                     if (subMode === 'images-to-pdf' && imageFiles.length > 0)
                       runImagesToPdf(imageFiles, p.kb, outputName);
                   }}
-                  className={`px-3 py-1.5 rounded-xl border text-left transition cursor-pointer ${
+                  className={`px-4 py-2 rounded-full text-left active:scale-95 transition-transform cursor-pointer ${
                     active
-                      ? 'bg-teal-600 text-white border-teal-500 shadow-xs'
-                      : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                      ? 'bg-white dark:bg-[#2a2a2c] text-[#1d1d1f] dark:text-white border-2 border-[#0071e3]'
+                      : 'bg-[#fafafc] dark:bg-[#252527] text-[#333333] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/15 hover:border-[#0066cc]/60'
                   }`}
                 >
-                  <div className="text-xs font-bold font-mono-num">≤ {p.label}</div>
-                  <div
-                    className={`text-[10px] ${
-                      active ? 'text-teal-100' : 'text-slate-400'
-                    }`}
-                  >
-                    {p.note}
-                  </div>
+                  <div className="text-[13px] font-semibold font-mono-num">≤ {p.label}</div>
+                  <div className="text-[11px] text-[#7a7a7a] dark:text-[#cccccc]">{p.note}</div>
                 </button>
               );
             })}
           </div>
 
-          <div className="md:col-span-5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
-            <div className="flex justify-between text-[11px] mb-1">
-              <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200">
-                <Gauge className="w-3.5 h-3.5 text-teal-500" />
+          <div className="md:col-span-5 p-3.5 rounded-[11px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+            <div className="flex justify-between text-[12px] mb-1.5">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#1d1d1f] dark:text-white">
+                <Gauge className="w-3.5 h-3.5 text-[#0066cc] dark:text-[#2997ff]" />
                 Max PDF Size Limit
               </span>
-              <span className="font-mono-num font-bold text-teal-600 dark:text-teal-300">
+              <span className="font-mono-num font-semibold text-[#0066cc] dark:text-[#2997ff]">
                 {targetMaxKB} KB
               </span>
             </div>
@@ -261,39 +253,39 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
       </div>
 
       {/* Main 2-column PDF Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Upload / Page List */}
-        <SpotlightCard className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+        <div className="lg:col-span-7 bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-6">
           {subMode === 'compress-pdf' ? (
             <div className="space-y-4">
-              <div className="border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center bg-slate-50/70 dark:bg-slate-950/50">
-                <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-300 border border-teal-100 dark:border-teal-800 flex items-center justify-center mx-auto mb-3">
-                  <FileText className="w-6 h-6" />
+              <div className="border border-dashed border-[#e0e0e0] dark:border-white/15 rounded-[18px] p-7 text-center bg-[#f5f5f7] dark:bg-[#252527]">
+                <div className="w-12 h-12 rounded-full bg-white dark:bg-[#2a2a2c] text-[#0066cc] dark:text-[#2997ff] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center mx-auto mb-4">
+                  <FileText className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-[17px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.374px]">
                   {pdfFile ? pdfFile.name : 'Upload Certificate PDF to Compress'}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-[14px] text-[#7a7a7a] dark:text-[#cccccc] mt-1.5 leading-[1.43]">
                   {pdfFile
                     ? `Original size: ${(pdfFile.size / 1024).toFixed(1)} KB`
                     : 'Works on multi-page MBBS degrees, internship, domicile, or caste PDFs.'}
                 </p>
 
-                <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-2">
+                <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => pdfInputRef.current?.click()}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white shadow-xs transition cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[14px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer"
                   >
-                    <Upload className="w-3.5 h-3.5" />
+                    <Upload className="w-4 h-4" />
                     {pdfFile ? 'Choose Another PDF' : 'Select PDF'}
                   </button>
                   <button
                     type="button"
                     onClick={handleLoadDemoPdf}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[14px] font-normal bg-white dark:bg-transparent text-[#0066cc] dark:text-[#2997ff] border border-[#0066cc] dark:border-[#2997ff] active:scale-95 transition-transform cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-teal-500" />
+                    <Sparkles className="w-4 h-4" />
                     Try Sample Certificate PDF
                   </button>
                 </div>
@@ -314,7 +306,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                   type="button"
                   disabled={isWorking}
                   onClick={() => runPdfCompression(pdfFile, targetMaxKB)}
-                  className="w-full py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer disabled:opacity-50"
+                  className="w-full py-2.5 px-4 rounded-full text-[14px] font-normal bg-[#fafafc] hover:bg-[#f0f0f3] dark:bg-[#2a2a2c] dark:hover:bg-[#3a3a3c] text-[#0066cc] dark:text-[#2997ff] border border-[#e0e0e0] dark:border-white/15 active:scale-95 transition-transform cursor-pointer disabled:opacity-40"
                 >
                   Re-compress to ≤ {targetMaxKB} KB
                 </button>
@@ -322,19 +314,19 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-[17px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.374px]">
                     Combine Certificate Photos → Single PDF
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Add multiple pages (front + back), reorder them, and compress under {targetMaxKB} KB.
+                  <p className="text-[13px] text-[#7a7a7a] dark:text-[#cccccc] mt-0.5">
+                    Add pages (front + back), reorder them, and compress under {targetMaxKB} KB.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => imgsInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   Add Pages
@@ -353,33 +345,33 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-[12px] text-[#7a7a7a] dark:text-[#cccccc] mb-1">
                   Output Filename
                 </label>
                 <input
                   type="text"
                   value={outputName}
                   onChange={(e) => setOutputName(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100"
+                  className="w-full px-3.5 py-2 text-[14px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/15 rounded-lg text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
                 />
               </div>
 
               {imageFiles.length === 0 ? (
-                <div className="border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-6 text-center text-xs text-slate-400">
-                  Click <strong>Add Pages</strong> to select JPG/PNG photos of your certificates.
+                <div className="border border-dashed border-[#e0e0e0] dark:border-white/15 rounded-[18px] p-7 text-center text-[13px] text-[#7a7a7a] dark:text-[#cccccc] bg-[#fafafc] dark:bg-[#252527]">
+                  Tap <strong className="font-semibold text-[#1d1d1f] dark:text-white">Add Pages</strong> to select JPG/PNG photos of your certificates.
                 </div>
               ) : (
                 <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
                   {imageFiles.map((f, idx) => (
                     <div
                       key={`${f.name}-${idx}`}
-                      className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700"
+                      className="flex items-center justify-between gap-2 p-3 rounded-[11px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                        <p className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white truncate">
                           Page {idx + 1}: {f.name}
                         </p>
-                        <p className="text-[10px] font-mono-num text-slate-500 dark:text-slate-400">
+                        <p className="text-[12px] font-mono-num text-[#7a7a7a] dark:text-[#cccccc]">
                           {(f.size / 1024).toFixed(1)} KB
                         </p>
                       </div>
@@ -388,7 +380,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                           type="button"
                           onClick={() => moveImage(idx, -1)}
                           disabled={idx === 0}
-                          className="p-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30 cursor-pointer"
+                          className="p-1.5 rounded-lg bg-white dark:bg-[#2a2a2c] border border-[#e0e0e0] dark:border-white/15 text-[#1d1d1f] dark:text-white disabled:opacity-30 cursor-pointer"
                           title="Move up"
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
@@ -397,7 +389,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                           type="button"
                           onClick={() => moveImage(idx, 1)}
                           disabled={idx === imageFiles.length - 1}
-                          className="p-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30 cursor-pointer"
+                          className="p-1.5 rounded-lg bg-white dark:bg-[#2a2a2c] border border-[#e0e0e0] dark:border-white/15 text-[#1d1d1f] dark:text-white disabled:opacity-30 cursor-pointer"
                           title="Move down"
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
@@ -405,7 +397,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                         <button
                           type="button"
                           onClick={() => removeImage(idx)}
-                          className="p-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 cursor-pointer"
+                          className="p-1.5 rounded-lg bg-white dark:bg-[#2a2a2c] border border-[#e0e0e0] dark:border-white/15 text-[#ff3b30] cursor-pointer"
                           title="Remove page"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -421,7 +413,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                   type="button"
                   disabled={isWorking}
                   onClick={() => runImagesToPdf(imageFiles, targetMaxKB, outputName)}
-                  className="w-full py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer disabled:opacity-50"
+                  className="w-full py-2.5 px-4 rounded-full text-[14px] font-normal bg-[#fafafc] hover:bg-[#f0f0f3] dark:bg-[#2a2a2c] dark:hover:bg-[#3a3a3c] text-[#0066cc] dark:text-[#2997ff] border border-[#e0e0e0] dark:border-white/15 active:scale-95 transition-transform cursor-pointer disabled:opacity-40"
                 >
                   Rebuild PDF (≤ {targetMaxKB} KB)
                 </button>
@@ -430,28 +422,28 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
           )}
 
           {errorMsg && (
-            <div className="mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+            <div className="mt-4 p-3.5 rounded-[11px] bg-[#ff3b30]/10 border border-[#ff3b30]/30 text-[13px] text-[#ff3b30] flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
-        </SpotlightCard>
+        </div>
 
         {/* Right: PDF Output & Compliance */}
-        <SpotlightCard className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+        <div className="lg:col-span-5 bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-6 space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.224px]">
               PDF Output &amp; Compliance
             </span>
             {result && (
               <span
-                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                className={`inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full ${
                   underLimit
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                    ? 'bg-[#0066cc] text-white'
+                    : 'bg-[#f5f5f7] dark:bg-[#2a2a2c] text-[#ff9f0a] border border-[#ff9f0a]/40'
                 }`}
               >
-                <CheckCircle2 className="w-3 h-3" />
+                <CheckCircle2 className="w-3.5 h-3.5" />
                 <span className="font-mono-num">
                   <CountUp to={result.sizeKB} decimals={1} duration={300} /> KB
                 </span>
@@ -461,68 +453,66 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
 
           {isWorking ? (
             <div className="py-12 text-center">
-              <div className="w-8 h-8 border-2 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <div className="w-8 h-8 border-2 border-[#0066cc] dark:border-[#2997ff] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-[13px] text-[#7a7a7a] dark:text-[#cccccc]">
                 {statusMsg || 'Processing PDF locally…'}
               </p>
             </div>
           ) : result ? (
-            <div className="space-y-3">
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
-                  <p className="text-[10px] text-slate-400">Original</p>
-                  <p className="text-xs font-bold font-mono-num text-slate-700 dark:text-slate-200 mt-0.5">
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-2.5 text-center">
+                <div className="p-3 rounded-[11px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+                  <p className="text-[11px] text-[#7a7a7a] dark:text-[#cccccc]">Original</p>
+                  <p className="text-[13px] font-semibold font-mono-num text-[#1d1d1f] dark:text-white mt-0.5">
                     {result.originalKB.toFixed(1)} KB
                   </p>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
-                  <p className="text-[10px] text-slate-400">Compressed</p>
-                  <p className="text-xs font-bold font-mono-num text-emerald-600 dark:text-emerald-400 mt-0.5">
+                <div className="p-3 rounded-[11px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+                  <p className="text-[11px] text-[#7a7a7a] dark:text-[#cccccc]">Compressed</p>
+                  <p className="text-[13px] font-semibold font-mono-num text-[#0066cc] dark:text-[#2997ff] mt-0.5">
                     {result.sizeKB.toFixed(1)} KB
                   </p>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
-                  <p className="text-[10px] text-slate-400">Pages</p>
-                  <p className="text-xs font-bold font-mono-num text-slate-900 dark:text-white mt-0.5">
+                <div className="p-3 rounded-[11px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+                  <p className="text-[11px] text-[#7a7a7a] dark:text-[#cccccc]">Pages</p>
+                  <p className="text-[13px] font-semibold font-mono-num text-[#1d1d1f] dark:text-white mt-0.5">
                     {result.pageCount}
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-1.5 text-xs">
-                <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-slate-500 dark:text-slate-400">Target Cap</span>
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+              <div className="space-y-2 text-[13px]">
+                <div className="flex justify-between py-1.5 border-b border-[#f0f0f0] dark:border-white/10">
+                  <span className="text-[#7a7a7a] dark:text-[#cccccc]">Target Cap</span>
+                  <span className="font-semibold text-[#1d1d1f] dark:text-white">
                     {underLimit ? `Pass (≤ ${targetMaxKB} KB)` : `${result.sizeKB.toFixed(1)} KB`}
                   </span>
                 </div>
-                <div className="flex justify-between py-1">
-                  <span className="text-slate-500 dark:text-slate-400">Output File</span>
-                  <span className="font-mono-num text-slate-800 dark:text-slate-200 truncate max-w-[180px]">
+                <div className="flex justify-between py-1.5">
+                  <span className="text-[#7a7a7a] dark:text-[#cccccc]">Output File</span>
+                  <span className="font-mono-num text-[#1d1d1f] dark:text-white truncate max-w-[190px]">
                     {result.filename}
                   </span>
                 </div>
               </div>
 
-              <ClickSpark sparkColor="#10b981" sparkRadius={24}>
-                <button
-                  type="button"
-                  onClick={handleDownload}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white shadow-xs transition cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                  Download Compressed PDF
-                </button>
-              </ClickSpark>
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-[15px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                Download Compressed PDF
+              </button>
             </div>
           ) : (
-            <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+            <div className="py-10 px-4 text-center text-[13px] text-[#7a7a7a] dark:text-[#cccccc] border border-dashed border-[#e0e0e0] dark:border-white/15 rounded-[11px] bg-[#fafafc] dark:bg-[#252527]">
               Upload a PDF or certificate photos to compress under {targetMaxKB} KB.
             </div>
           )}
 
           <PrivacyStamp compact />
-        </SpotlightCard>
+        </div>
       </div>
     </div>
   );

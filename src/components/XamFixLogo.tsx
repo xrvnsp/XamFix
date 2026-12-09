@@ -5,45 +5,38 @@ interface XamFixLogoProps {
 }
 
 export const XamFixLogo: React.FC<XamFixLogoProps> = ({
-  className = 'w-8 h-8 sm:w-9 sm:h-9',
+  className = 'w-7 h-7',
 }) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 64 64"
       aria-hidden="true"
-      className={`${className} shrink-0 shadow-xs rounded-xl`}
+      className={`${className} shrink-0 rounded-lg`}
     >
-      <defs>
-        <linearGradient id="xfNavLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#059669" />
-          <stop offset="55%" stopColor="#0d9488" />
-          <stop offset="100%" stopColor="#0e7490" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="url(#xfNavLogoGrad)" />
+      <rect width="64" height="64" rx="14" fill="#0066cc" />
       {/* Crop viewfinder corner brackets */}
       <path
-        d="M10 19 V12 C10 10.9 10.9 10 12 10 H19 M45 10 H52 C53.1 10 54 10.9 54 12 V19 M54 45 V52 C54 53.1 53.1 54 52 54 H45 M19 54 H12 C10.9 54 10 53.1 10 52 V45"
+        d="M11 20 V13 C11 11.9 11.9 11 13 11 H20 M44 11 H51 C52.1 11 53 11.9 53 13 V20 M53 44 V51 C53 52.1 52.1 53 51 53 H44 M20 53 H13 C11.9 53 11 52.1 11 51 V44"
         fill="none"
-        stroke="#a7f3d0"
+        stroke="rgba(255,255,255,0.68)"
         strokeWidth="3"
         strokeLinecap="round"
       />
       {/* Rx monogram centered inside crop frame */}
       <path
-        d="M19 19 V44 M19 19 H29 C34.2 19 37 22 37 26.2 C37 30.4 34.2 33.4 29 33.4 H19 M27 33.4 L45 46.5"
+        d="M20 20 V44 M20 20 H29.5 C34.5 20 37.2 22.8 37.2 26.8 C37.2 30.8 34.5 33.6 29.5 33.6 H20 M27.5 33.6 L44.5 46"
         fill="none"
         stroke="#ffffff"
-        strokeWidth="4.6"
+        strokeWidth="4.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M45 32.5 L28.5 46.5"
+        d="M44.5 32.8 L29 46"
         fill="none"
-        stroke="#99f6e4"
-        strokeWidth="4.6"
+        stroke="#ffffff"
+        strokeWidth="4.4"
         strokeLinecap="round"
       />
     </svg>
