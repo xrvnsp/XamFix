@@ -173,15 +173,40 @@ type PaletteId =
   | 'surgical-scrubs'
   | 'night-monitor'
   | 'leica-mono'
-  | 'warm-study';
+  | 'warm-study'
+  | 'white-coat'
+  | 'icu-sage'
+  | 'cardio-crimson'
+  | 'ot-steel'
+  | 'dental-enamel'
+  | 'rx-olive'
+  | 'pathology-plum'
+  | 'residency-indigo'
+  | 'derma-coral'
+  | 'pediatrics-sky';
 
-const THEME_OPTIONS: Array<{ id: PaletteId; label: string }> = [
+const CORE_THEMES: Array<{ id: PaletteId; label: string }> = [
   { id: 'clinical-blue', label: '1 · Apple Blue' },
   { id: 'surgical-scrubs', label: '2 · Surgical Scrubs' },
   { id: 'night-monitor', label: '3 · Night Monitor' },
   { id: 'leica-mono', label: '4 · Leica Mono' },
   { id: 'warm-study', label: '5 · Warm Study' },
 ];
+
+const DOCTOR_THEMES: Array<{ id: PaletteId; label: string }> = [
+  { id: 'white-coat', label: '6 · White Coat Navy' },
+  { id: 'icu-sage', label: '7 · ICU Monitor Sage' },
+  { id: 'cardio-crimson', label: '8 · Cardiology Crimson' },
+  { id: 'ot-steel', label: '9 · OT Sterile Steel' },
+  { id: 'dental-enamel', label: '10 · Dental Enamel Aqua' },
+  { id: 'rx-olive', label: '11 · Pharmacy Olive Rx' },
+  { id: 'pathology-plum', label: '12 · Pathology Plum' },
+  { id: 'residency-indigo', label: '13 · Residency Indigo' },
+  { id: 'derma-coral', label: '14 · Dermatology Coral' },
+  { id: 'pediatrics-sky', label: '15 · Pediatrics Sky' },
+];
+
+const THEME_OPTIONS = [...CORE_THEMES, ...DOCTOR_THEMES];
 
 const STORAGE_PALETTE_KEY = 'xamfix_palette';
 
@@ -654,20 +679,29 @@ export function App() {
               Offline Browser Processing
             </span>
 
-            {/* Temp 5-Theme Selector Dropdown */}
-            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#272729] border border-white/15 text-[11px] sm:text-[12px] text-white cursor-pointer">
+            {/* Temp 15-Theme Selector Dropdown */}
+            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#272729] border border-white/15 text-[11px] sm:text-[12px] text-white cursor-pointer max-w-[165px] sm:max-w-none">
               <Palette className="w-3.5 h-3.5 text-[var(--xf-accent)] shrink-0" />
               <select
                 aria-label="Choose UI Theme"
                 value={palette}
                 onChange={(e) => setPalette(e.target.value as PaletteId)}
-                className="bg-transparent text-white focus:outline-none cursor-pointer pr-1"
+                className="bg-transparent text-white focus:outline-none cursor-pointer pr-1 truncate"
               >
-                {THEME_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id} className="bg-[#1d1d1f] text-white">
-                    {opt.label}
-                  </option>
-                ))}
+                <optgroup label="Core Studio Themes (5)" className="bg-[#1d1d1f] text-[#cccccc]">
+                  {CORE_THEMES.map((opt) => (
+                    <option key={opt.id} value={opt.id} className="bg-[#1d1d1f] text-white">
+                      {opt.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Doctor &amp; Specialty Themes (10)" className="bg-[#1d1d1f] text-[#cccccc]">
+                  {DOCTOR_THEMES.map((opt) => (
+                    <option key={opt.id} value={opt.id} className="bg-[#1d1d1f] text-white">
+                      {opt.label}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </label>
 

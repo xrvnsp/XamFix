@@ -146,6 +146,286 @@ html.dark[data-xf-theme='warm-study'] {
   --xf-check-b: #26221f;
 }
 
+/* 6. White Coat Navy (Academic Medicine) */
+html[data-xf-theme='white-coat'] {
+  --xf-canvas: #f4f6fb;
+  --xf-card: #ffffff;
+  --xf-subtle: #f8fafe;
+  --xf-chip: #eaeff8;
+  --xf-primary: #1e3a8a;
+  --xf-primary-hover: #1d4ed8;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #1e40af;
+  --xf-focus: #2563eb;
+  --xf-check-a: #f4f6fb;
+  --xf-check-b: #e6ecf7;
+}
+html.dark[data-xf-theme='white-coat'] {
+  --xf-canvas: #0f1523;
+  --xf-card: #172033;
+  --xf-subtle: #131b2b;
+  --xf-chip: #1e2a42;
+  --xf-primary: #2563eb;
+  --xf-primary-hover: #3b82f6;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #60a5fa;
+  --xf-focus: #60a5fa;
+  --xf-check-a: #0f1523;
+  --xf-check-b: #172033;
+}
+
+/* 7. ICU Monitor Sage (Cardiac Care) */
+html[data-xf-theme='icu-sage'] {
+  --xf-canvas: #f2f8f7;
+  --xf-card: #ffffff;
+  --xf-subtle: #f7fbfa;
+  --xf-chip: #e6f3f1;
+  --xf-primary: #0f766e;
+  --xf-primary-hover: #0d9488;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #0f766e;
+  --xf-focus: #14b8a6;
+  --xf-check-a: #f2f8f7;
+  --xf-check-b: #e3efed;
+}
+html.dark[data-xf-theme='icu-sage'] {
+  --xf-canvas: #0c1718;
+  --xf-card: #142426;
+  --xf-subtle: #101e20;
+  --xf-chip: #1a2f32;
+  --xf-primary: #0d9488;
+  --xf-primary-hover: #14b8a6;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #2dd4bf;
+  --xf-focus: #2dd4bf;
+  --xf-check-a: #0c1718;
+  --xf-check-b: #142426;
+}
+
+/* 8. Cardiology Crimson (Arterial Ruby) */
+html[data-xf-theme='cardio-crimson'] {
+  --xf-canvas: #fbf5f6;
+  --xf-card: #ffffff;
+  --xf-subtle: #fdf9fa;
+  --xf-chip: #f7eaec;
+  --xf-primary: #be123c;
+  --xf-primary-hover: #e11d48;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #be123c;
+  --xf-focus: #e11d48;
+  --xf-check-a: #fbf5f6;
+  --xf-check-b: #f3e6e8;
+}
+html.dark[data-xf-theme='cardio-crimson'] {
+  --xf-canvas: #1b1013;
+  --xf-card: #27171c;
+  --xf-subtle: #211418;
+  --xf-chip: #331e24;
+  --xf-primary: #e11d48;
+  --xf-primary-hover: #f43f5e;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #fb7185;
+  --xf-focus: #fb7185;
+  --xf-check-a: #1b1013;
+  --xf-check-b: #27171c;
+}
+
+/* 9. OT Sterile Steel (Surgical Instrument) */
+html[data-xf-theme='ot-steel'] {
+  --xf-canvas: #f1f5f9;
+  --xf-card: #ffffff;
+  --xf-subtle: #f8fafc;
+  --xf-chip: #e2e8f0;
+  --xf-primary: #334155;
+  --xf-primary-hover: #475569;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #334155;
+  --xf-focus: #475569;
+  --xf-check-a: #f1f5f9;
+  --xf-check-b: #e2e8f0;
+}
+html.dark[data-xf-theme='ot-steel'] {
+  --xf-canvas: #13171d;
+  --xf-card: #1d232c;
+  --xf-subtle: #181d25;
+  --xf-chip: #272f3b;
+  --xf-primary: #cbd5e1;
+  --xf-primary-hover: #e2e8f0;
+  --xf-on-primary: #0f172a;
+  --xf-accent: #94a3b8;
+  --xf-focus: #cbd5e1;
+  --xf-check-a: #13171d;
+  --xf-check-b: #1d232c;
+}
+
+/* 10. Dental Enamel Aqua (Oral Surgery / MDS) */
+html[data-xf-theme='dental-enamel'] {
+  --xf-canvas: #f2f9fb;
+  --xf-card: #ffffff;
+  --xf-subtle: #f7fcfd;
+  --xf-chip: #e5f3f7;
+  --xf-primary: #0e7490;
+  --xf-primary-hover: #0891b2;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #0e7490;
+  --xf-focus: #0891b2;
+  --xf-check-a: #f2f9fb;
+  --xf-check-b: #e2eff3;
+}
+html.dark[data-xf-theme='dental-enamel'] {
+  --xf-canvas: #0d181c;
+  --xf-card: #15252b;
+  --xf-subtle: #111f24;
+  --xf-chip: #1c3139;
+  --xf-primary: #0891b2;
+  --xf-primary-hover: #06b6d4;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #22d3ee;
+  --xf-focus: #22d3ee;
+  --xf-check-a: #0d181c;
+  --xf-check-b: #15252b;
+}
+
+/* 11. Pharmacy Olive Rx (Classical Apothecary) */
+html[data-xf-theme='rx-olive'] {
+  --xf-canvas: #f6f8f2;
+  --xf-card: #ffffff;
+  --xf-subtle: #fafbf7;
+  --xf-chip: #ebf0e2;
+  --xf-primary: #3f6212;
+  --xf-primary-hover: #4d7c0f;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #3f6212;
+  --xf-focus: #65a30d;
+  --xf-check-a: #f6f8f2;
+  --xf-check-b: #e8ede0;
+}
+html.dark[data-xf-theme='rx-olive'] {
+  --xf-canvas: #151a11;
+  --xf-card: #20271a;
+  --xf-subtle: #1b2116;
+  --xf-chip: #293321;
+  --xf-primary: #4d7c0f;
+  --xf-primary-hover: #65a30d;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #a3e635;
+  --xf-focus: #a3e635;
+  --xf-check-a: #151a11;
+  --xf-check-b: #20271a;
+}
+
+/* 12. Pathology Plum (H&E Microscope Stain) */
+html[data-xf-theme='pathology-plum'] {
+  --xf-canvas: #f7f5fc;
+  --xf-card: #ffffff;
+  --xf-subtle: #faf9fe;
+  --xf-chip: #eee9fa;
+  --xf-primary: #6d28d9;
+  --xf-primary-hover: #7c3aed;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #6d28d9;
+  --xf-focus: #7c3aed;
+  --xf-check-a: #f7f5fc;
+  --xf-check-b: #eae4f7;
+}
+html.dark[data-xf-theme='pathology-plum'] {
+  --xf-canvas: #161221;
+  --xf-card: #211b31;
+  --xf-subtle: #1c1629;
+  --xf-chip: #2c2340;
+  --xf-primary: #7c3aed;
+  --xf-primary-hover: #8b5cf6;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #a78bfa;
+  --xf-focus: #a78bfa;
+  --xf-check-a: #161221;
+  --xf-check-b: #211b31;
+}
+
+/* 13. Residency Slate Indigo (Midnight Rounds) */
+html[data-xf-theme='residency-indigo'] {
+  --xf-canvas: #f4f5fb;
+  --xf-card: #ffffff;
+  --xf-subtle: #f8f9fd;
+  --xf-chip: #e9ecf8;
+  --xf-primary: #4338ca;
+  --xf-primary-hover: #4f46e5;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #4338ca;
+  --xf-focus: #4f46e5;
+  --xf-check-a: #f4f5fb;
+  --xf-check-b: #e6e9f5;
+}
+html.dark[data-xf-theme='residency-indigo'] {
+  --xf-canvas: #111322;
+  --xf-card: #1a1e33;
+  --xf-subtle: #16192b;
+  --xf-chip: #232844;
+  --xf-primary: #4f46e5;
+  --xf-primary-hover: #6366f1;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #818cf8;
+  --xf-focus: #818cf8;
+  --xf-check-a: #111322;
+  --xf-check-b: #1a1e33;
+}
+
+/* 14. Dermatology Coral (Warm Clinical Terracotta) */
+html[data-xf-theme='derma-coral'] {
+  --xf-canvas: #fcf6f2;
+  --xf-card: #ffffff;
+  --xf-subtle: #fefaf7;
+  --xf-chip: #f8ebe2;
+  --xf-primary: #c2410c;
+  --xf-primary-hover: #ea580c;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #c2410c;
+  --xf-focus: #ea580c;
+  --xf-check-a: #fcf6f2;
+  --xf-check-b: #f3e7de;
+}
+html.dark[data-xf-theme='derma-coral'] {
+  --xf-canvas: #1e1410;
+  --xf-card: #2a1d18;
+  --xf-subtle: #241814;
+  --xf-chip: #38261f;
+  --xf-primary: #ea580c;
+  --xf-primary-hover: #f97316;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #fb923c;
+  --xf-focus: #fb923c;
+  --xf-check-a: #1e1410;
+  --xf-check-b: #2a1d18;
+}
+
+/* 15. Pediatrics Sky (Calm Ward Blue) */
+html[data-xf-theme='pediatrics-sky'] {
+  --xf-canvas: #f3f8fc;
+  --xf-card: #ffffff;
+  --xf-subtle: #f8fbfd;
+  --xf-chip: #e6f1fa;
+  --xf-primary: #0369a1;
+  --xf-primary-hover: #0284c7;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #0369a1;
+  --xf-focus: #0284c7;
+  --xf-check-a: #f3f8fc;
+  --xf-check-b: #e4eef7;
+}
+html.dark[data-xf-theme='pediatrics-sky'] {
+  --xf-canvas: #0f1822;
+  --xf-card: #162433;
+  --xf-subtle: #121e2b;
+  --xf-chip: #1e3044;
+  --xf-primary: #0284c7;
+  --xf-primary-hover: #0ea5e9;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #7dd3fc;
+  --xf-focus: #7dd3fc;
+  --xf-check-a: #0f1822;
+  --xf-check-b: #162433;
+}
+
 @layer base {
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
