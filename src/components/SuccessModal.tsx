@@ -74,16 +74,25 @@ const NotoThumbsUp3DFallback: React.FC = () => (
 );
 
 const NotoThumbsUpBadge: React.FC = () => {
-  const [notoImgReady, setNotoImgReady] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
 
   return (
-    <div className="relative z-10 mx-auto mb-3 pt-2 w-24 h-24 flex items-center justify-center">
+    <div className="relative z-10 mx-auto mb-3 pt-2 w-28 h-28 flex items-center justify-center">
+      {/* Rotated glow aura behind the thumbs-up while zooming; hides cleanly when zoom ends */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-2 rounded-full blur-xl opacity-45"
+        className="pointer-events-none absolute -inset-1 rounded-full blur-md animate-burst-aura"
         style={{
           background:
-            'radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, transparent 70%)',
+            'conic-gradient(from 0deg, var(--xf-accent), #fbbf24, var(--xf-primary), #fbbf24, var(--xf-accent))',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-3 rounded-full blur-2xl animate-burst-aura"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(251, 191, 36, 0.6) 0%, var(--xf-accent) 48%, transparent 74%)',
         }}
       />
       <Sparkles
@@ -94,17 +103,17 @@ const NotoThumbsUpBadge: React.FC = () => {
         aria-hidden="true"
         className="w-3.5 h-3.5 text-[var(--xf-accent)] absolute top-2 right-1.5 animate-sparkle-pop"
       />
-      <div className="relative w-[74px] h-[74px] animate-thumbs-zoom select-none">
-        <NotoThumbsUp3DFallback />
-        <img
-          src={NOTO_3D_THUMBS_UP_URL}
-          alt="Thumbs up"
-          onLoad={() => setNotoImgReady(true)}
-          onError={() => setNotoImgReady(false)}
-          className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-150 ${
-            notoImgReady ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
+      <div className="relative z-10 w-[80px] h-[80px] animate-thumbs-zoom select-none flex items-center justify-center">
+        {imgFailed ? (
+          <NotoThumbsUp3DFallback />
+        ) : (
+          <img
+            src={NOTO_3D_THUMBS_UP_URL}
+            alt="Thumbs up"
+            onError={() => setImgFailed(true)}
+            className="w-full h-full object-contain drop-shadow-[0_10px_18px_rgba(245,158,11,0.35)]"
+          />
+        )}
       </div>
     </div>
   );
