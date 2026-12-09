@@ -65,17 +65,17 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#f0f0f0] dark:border-white/10 flex items-center justify-between bg-[#fafafc] dark:bg-[#252527]">
-          <span className="text-[12px] font-semibold text-[#0066cc] dark:text-[#2997ff] tracking-tight">
+      <div className="bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#f0f0f0] dark:border-white/10 flex items-center justify-between bg-[var(--xf-subtle)]">
+          <span className="text-[12px] font-semibold text-[var(--xf-accent)] tracking-tight">
             2. Output &amp; Compliance
           </span>
           {result && (
             <span
               className={`inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-0.5 rounded-full ${
                 sizeOk
-                  ? 'bg-[#0066cc] text-white'
-                  : 'bg-[#f5f5f7] dark:bg-[#2a2a2c] text-[#ff9f0a] border border-[#ff9f0a]/40'
+                  ? 'bg-[var(--xf-primary)] text-[var(--xf-on-primary)]'
+                  : 'bg-[var(--xf-chip)] text-[#ff9f0a] border border-[#ff9f0a]/40'
               }`}
             >
               {sizeOk ? (
@@ -204,13 +204,13 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
           )}
 
           {/* Target KB Slider */}
-          <div className="p-3.5 rounded-[11px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+          <div className="p-3.5 rounded-[11px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
             <div className="flex items-center justify-between text-[12px] mb-1.5">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#1d1d1f] dark:text-white">
-                <Gauge className="w-3.5 h-3.5 text-[#0066cc] dark:text-[#2997ff]" />
+                <Gauge className="w-3.5 h-3.5 text-[var(--xf-accent)]" />
                 Target File Size
               </span>
-              <span className="font-mono-num font-semibold text-[#0066cc] dark:text-[#2997ff]">
+              <span className="font-mono-num font-semibold text-[var(--xf-accent)]">
                 {targetKB} KB
               </span>
             </div>
@@ -271,7 +271,7 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
                   File size within {minKB}–{maxKB} KB
                 </span>
                 {sizeOk ? (
-                  <span className="text-[#0066cc] dark:text-[#2997ff] font-semibold flex items-center gap-1">
+                  <span className="text-[var(--xf-accent)] font-semibold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Pass ({result.sizeKB.toFixed(1)} KB)
                   </span>
                 ) : (
@@ -284,7 +284,7 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
               <div className="flex items-center justify-between py-1.5 border-b border-[#f0f0f0] dark:border-white/10">
                 <span className="text-[#333333] dark:text-[#cccccc]">Exact pixel dimensions</span>
                 {dimsOk ? (
-                  <span className="text-[#0066cc] dark:text-[#2997ff] font-semibold flex items-center gap-1">
+                  <span className="text-[var(--xf-accent)] font-semibold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> {result.widthPx}×{result.heightPx}
                   </span>
                 ) : (
@@ -298,7 +298,7 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
                 <span className="text-[#333333] dark:text-[#cccccc]">
                   JPG + {slot.dpi} DPI metadata
                 </span>
-                <span className="text-[#0066cc] dark:text-[#2997ff] font-semibold flex items-center gap-1">
+                <span className="text-[var(--xf-accent)] font-semibold flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Ready
                 </span>
               </div>
@@ -322,7 +322,7 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
               type="button"
               disabled={!result}
               onClick={onDownload}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-[14px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-transform cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-[14px] font-normal bg-[var(--xf-primary)] hover:bg-[var(--xf-primary-hover)] text-[var(--xf-on-primary)] disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-transform cursor-pointer"
             >
               <Download className="w-4 h-4" />
               Download JPG
@@ -333,8 +333,8 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
               onClick={onSaveToKit}
               className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-[14px] font-normal border active:scale-95 transition-transform cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
                 isSavedInKit
-                  ? 'bg-white dark:bg-[#2a2a2c] text-[#0066cc] dark:text-[#2997ff] border-2 border-[#0071e3]'
-                  : 'bg-white dark:bg-transparent text-[#0066cc] dark:text-[#2997ff] border-[#0066cc] dark:border-[#2997ff]'
+                  ? 'bg-[var(--xf-card)] text-[var(--xf-accent)] border-2 border-[var(--xf-focus)]'
+                  : 'bg-transparent text-[var(--xf-accent)] border-[var(--xf-accent)]'
               }`}
             >
               <FolderPlus className="w-4 h-4" />
@@ -347,17 +347,17 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
             <button
               type="button"
               onClick={() => onGoToNextSlot(nextPendingSlot.id)}
-              className="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-[11px] bg-[#f5f5f7] hover:bg-[#ebebef] dark:bg-[#252527] dark:hover:bg-[#2a2a2c] border border-[#0071e3] text-left active:scale-[0.98] transition-all cursor-pointer group"
+              className="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-[11px] bg-[var(--xf-subtle)] border border-[var(--xf-focus)] text-left active:scale-[0.98] transition-all cursor-pointer group"
             >
               <div>
-                <p className="text-[11px] font-semibold text-[#0066cc] dark:text-[#2997ff]">
+                <p className="text-[11px] font-semibold text-[var(--xf-accent)]">
                   Saved to {examName} Kit
                 </p>
                 <p className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white">
                   Next: Prepare {nextPendingSlot.shortLabel} →
                 </p>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff] group-hover:translate-x-0.5 transition-transform shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[var(--xf-accent)] group-hover:translate-x-0.5 transition-transform shrink-0" />
             </button>
           )}
 
@@ -365,13 +365,13 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
             <button
               type="button"
               onClick={onDownloadKitZip}
-              className="w-full flex items-center justify-between gap-2 px-5 py-3 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-left active:scale-95 transition-transform cursor-pointer"
+              className="w-full flex items-center justify-between gap-2 px-5 py-3 rounded-full bg-[var(--xf-primary)] hover:bg-[var(--xf-primary-hover)] text-[var(--xf-on-primary)] text-left active:scale-95 transition-transform cursor-pointer"
             >
               <div>
-                <p className="text-[11px] text-white/80">All Documents Ready</p>
+                <p className="text-[11px] opacity-80">All Documents Ready</p>
                 <p className="text-[14px] font-semibold">Download Complete {examName} Kit (.zip)</p>
               </div>
-              <Archive className="w-4 h-4 text-white shrink-0" />
+              <Archive className="w-4 h-4 shrink-0" />
             </button>
           )}
 
@@ -380,9 +380,9 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
       </div>
 
       {/* Official Rules Card */}
-      <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5">
+      <div className="bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5">
         <div className="flex items-center gap-2 mb-3">
-          <Info className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff] shrink-0" />
+          <Info className="w-4 h-4 text-[var(--xf-accent)] shrink-0" />
           <h3 className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.224px]">
             {examName} · {slot.shortLabel} Guidelines
           </h3>
@@ -393,7 +393,7 @@ export const OutputPanel: React.FC<OutputPanelProps> = ({
               key={idx}
               className="flex items-start gap-2.5 text-[13px] text-[#333333] dark:text-[#cccccc] leading-[1.43]"
             >
-              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#0066cc] dark:bg-[#2997ff] shrink-0" />
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[var(--xf-accent)] shrink-0" />
               <span>{rule}</span>
             </li>
           ))}

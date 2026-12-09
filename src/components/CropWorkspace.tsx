@@ -269,10 +269,10 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
   return (
     <div className="space-y-5">
       {/* Interactive Crop Stage Card */}
-      <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] overflow-hidden">
-        <div className="px-4 sm:px-5 py-3.5 border-b border-[#f0f0f0] dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5 bg-[#fafafc] dark:bg-[#252527]">
+      <div className="bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#f0f0f0] dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5 bg-[var(--xf-subtle)]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="shrink-0 text-[12px] font-semibold text-[#0066cc] dark:text-[#2997ff] tracking-tight">
+            <span className="shrink-0 text-[12px] font-semibold text-[var(--xf-accent)] tracking-tight">
               1. Crop &amp; Frame
             </span>
             {sourceImg && (
@@ -303,7 +303,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                     paperClean: Math.max(settings.paperClean, 45),
                   });
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-normal bg-[var(--xf-primary)] hover:bg-[var(--xf-primary-hover)] text-[var(--xf-on-primary)] active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
                 title="Automatically crop and center signature or thumb ink"
               >
                 <Crop className="w-3.5 h-3.5" />
@@ -316,8 +316,8 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                 onClick={() => setShowGuide((v) => !v)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-normal border active:scale-95 transition-transform cursor-pointer ${
                   showGuide
-                    ? 'bg-white text-[#0066cc] border-[#0071e3] dark:bg-[#2a2a2c] dark:text-[#2997ff] dark:border-[#2997ff]'
-                    : 'bg-[#fafafc] text-[#333333] border-[#e0e0e0] dark:bg-[#2a2a2c] dark:text-[#cccccc] dark:border-white/15'
+                    ? 'bg-[var(--xf-card)] text-[var(--xf-accent)] border-[var(--xf-focus)]'
+                    : 'bg-[var(--xf-subtle)] text-[#333333] dark:text-[#cccccc] border-[#e0e0e0] dark:border-white/15'
                 }`}
                 title="Toggle official framing guide"
               >
@@ -328,7 +328,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-normal bg-[var(--xf-primary)] hover:bg-[var(--xf-primary-hover)] text-[var(--xf-on-primary)] active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
             >
               <Upload className="w-3.5 h-3.5" />
               {sourceImg ? 'Replace' : 'Upload'}
@@ -360,12 +360,12 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
             handleFilePick(e.dataTransfer.files);
           }}
           className={`relative p-5 sm:p-7 flex flex-col items-center justify-center min-h-[320px] sm:min-h-[380px] checkerboard-bg transition ${
-            isDraggingOver ? 'ring-2 ring-inset ring-[#0071e3] bg-[#0066cc]/5' : ''
+            isDraggingOver ? 'ring-2 ring-inset ring-[var(--xf-focus)] bg-[var(--xf-primary)]/5' : ''
           }`}
         >
           {!sourceImg ? (
-            <div className="max-w-sm w-full text-center bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-6">
-              <div className="w-12 h-12 rounded-full bg-[#f5f5f7] dark:bg-[#2a2a2c] text-[#0066cc] dark:text-[#2997ff] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center mx-auto mb-4">
+            <div className="max-w-sm w-full text-center bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-6">
+              <div className="w-12 h-12 rounded-full bg-[var(--xf-chip)] text-[var(--xf-accent)] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center mx-auto mb-4">
                 <ImagePlus className="w-5 h-5" />
               </div>
               <h3 className="text-[17px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.374px]">
@@ -373,7 +373,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
               </h3>
               <p className="text-[14px] text-[#7a7a7a] dark:text-[#cccccc] mt-1.5 leading-[1.43]">
                 Drag and drop JPG, PNG, or WebP, or press{' '}
-                <kbd className="px-1.5 py-0.5 bg-[#f5f5f7] dark:bg-[#2a2a2c] border border-[#e0e0e0] dark:border-white/15 rounded text-[11px] font-mono-num">
+                <kbd className="px-1.5 py-0.5 bg-[var(--xf-chip)] border border-[#e0e0e0] dark:border-white/15 rounded text-[11px] font-mono-num">
                   Ctrl+V
                 </kbd>{' '}
                 to paste.
@@ -383,7 +383,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[14px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[14px] font-normal bg-[var(--xf-primary)] hover:bg-[var(--xf-primary-hover)] text-[var(--xf-on-primary)] active:scale-95 transition-transform cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
                   Choose Image
@@ -391,7 +391,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={onLoadDemoSample}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[14px] font-normal bg-white dark:bg-transparent text-[#0066cc] dark:text-[#2997ff] border border-[#0066cc] dark:border-[#2997ff] active:scale-95 transition-transform cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[14px] font-normal bg-transparent text-[var(--xf-accent)] border border-[var(--xf-accent)] active:scale-95 transition-transform cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
                   Try Demo {slot.shortLabel}
@@ -410,7 +410,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                 onPointerCancel={handlePointerEnd}
                 onLostPointerCapture={handlePointerEnd}
                 style={{ width: frameW, height: frameH }}
-                className="relative select-none touch-none cursor-grab active:cursor-grabbing apple-product-shadow ring-2 ring-[#0071e3] overflow-hidden bg-white"
+                className="relative select-none touch-none cursor-grab active:cursor-grabbing apple-product-shadow ring-2 ring-[var(--xf-focus)] overflow-hidden bg-white"
               >
                 <canvas
                   ref={previewCanvasRef}
@@ -480,14 +480,14 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
 
         {/* Transform Bar */}
         {sourceImg && (
-          <div className="px-4 sm:px-5 py-3.5 bg-white dark:bg-[#272729] border-t border-[#f0f0f0] dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 sm:px-5 py-3.5 bg-[var(--xf-card)] border-t border-[#f0f0f0] dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-[200px] flex-1">
               <button
                 type="button"
                 onClick={() =>
                   onChangeSettings({ zoom: Math.max(0.35, Number((settings.zoom - 0.1).toFixed(2))) })
                 }
-                className="w-9 h-9 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] dark:bg-[#2a2a2c] dark:hover:bg-[#3a3a3c] text-[#1d1d1f] dark:text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-full bg-[var(--xf-chip)] hover:opacity-80 text-[#1d1d1f] dark:text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0"
                 title="Zoom Out"
                 aria-label="Zoom out"
               >
@@ -508,7 +508,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                 onClick={() =>
                   onChangeSettings({ zoom: Math.min(4.0, Number((settings.zoom + 0.1).toFixed(2))) })
                 }
-                className="w-9 h-9 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] dark:bg-[#2a2a2c] dark:hover:bg-[#3a3a3c] text-[#1d1d1f] dark:text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-full bg-[var(--xf-chip)] hover:opacity-80 text-[#1d1d1f] dark:text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0"
                 title="Zoom In"
                 aria-label="Zoom in"
               >
@@ -524,7 +524,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeSettings({ rot90: (settings.rot90 + 3) % 4 })}
-                  className="w-9 h-9 rounded-lg bg-[#f5f5f7] hover:bg-[#e8e8ed] dark:bg-[#2a2a2c] dark:hover:bg-[#3a3a3c] text-[#1d1d1f] dark:text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+                  className="w-9 h-9 rounded-lg bg-[var(--xf-chip)] hover:opacity-80 text-[#1d1d1f] dark:text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
                   title="Rotate 90° Left"
                   aria-label="Rotate 90 degrees left"
                 >
@@ -533,7 +533,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeSettings({ rot90: (settings.rot90 + 1) % 4 })}
-                  className="w-9 h-9 rounded-lg bg-[#f5f5f7] hover:bg-[#e8e8ed] dark:bg-[#2a2a2c] dark:hover:bg-[#3a3a3c] text-[#1d1d1f] dark:text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+                  className="w-9 h-9 rounded-lg bg-[var(--xf-chip)] hover:opacity-80 text-[#1d1d1f] dark:text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
                   title="Rotate 90° Right"
                   aria-label="Rotate 90 degrees right"
                 >
@@ -544,8 +544,8 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                   onClick={() => onChangeSettings({ flipH: !settings.flipH })}
                   className={`w-9 h-9 rounded-lg flex items-center justify-center active:scale-95 transition-transform cursor-pointer ${
                     settings.flipH
-                      ? 'bg-[#0066cc] text-white'
-                      : 'bg-[#f5f5f7] hover:bg-[#e8e8ed] dark:bg-[#2a2a2c] dark:hover:bg-[#3a3a3c] text-[#1d1d1f] dark:text-white'
+                      ? 'bg-[var(--xf-primary)] text-[var(--xf-on-primary)]'
+                      : 'bg-[var(--xf-chip)] hover:opacity-80 text-[#1d1d1f] dark:text-white'
                   }`}
                   title="Mirror Horizontal"
                   aria-label="Mirror horizontal"
@@ -554,7 +554,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
                 <span className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc]">Tilt</span>
                 <input
                   type="range"
@@ -574,7 +574,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={onResetTransform}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#fafafc] hover:bg-[#f0f0f3] dark:bg-[#2a2a2c] dark:hover:bg-[#3a3a3c] border border-[#e0e0e0] dark:border-white/15 text-[13px] font-normal text-[#1d1d1f] dark:text-white active:scale-95 transition-transform cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--xf-subtle)] hover:opacity-85 border border-[#e0e0e0] dark:border-white/15 text-[13px] font-normal text-[#1d1d1f] dark:text-white active:scale-95 transition-transform cursor-pointer"
                 title="Reset crop and framing"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
@@ -587,11 +587,11 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
 
       {/* Studio Touch-Up & Name/Date Slate Utility Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5">
+        <div className="bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
-                <Wand2 className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff] shrink-0" />
+                <Wand2 className="w-4 h-4 text-[var(--xf-accent)] shrink-0" />
                 <h3 className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.224px] truncate">
                   {slot.kind === 'photo' ? 'Studio Touch-Up' : 'Paper Whitener & Ink'}
                 </h3>
@@ -612,7 +612,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                       pureInkBW: false,
                     })
                   }
-                  className="shrink-0 text-[13px] font-normal text-[#0066cc] dark:text-[#2997ff] hover:underline cursor-pointer"
+                  className="shrink-0 text-[13px] font-normal text-[var(--xf-accent)] hover:underline cursor-pointer"
                 >
                   Reset
                 </button>
@@ -621,10 +621,10 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
 
             <div className="space-y-3.5">
               {slot.kind === 'photo' && (
-                <div className="p-3.5 rounded-[11px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+                <div className="p-3.5 rounded-[11px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1d1d1f] dark:text-white">
-                      <Eraser className="w-3.5 h-3.5 text-[#0066cc] dark:text-[#2997ff]" />
+                      <Eraser className="w-3.5 h-3.5 text-[var(--xf-accent)]" />
                       Remove Wall → Pure White
                     </span>
                     <button
@@ -636,8 +636,8 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                       }
                       className={`text-[12px] font-normal px-3 py-1 rounded-full active:scale-95 transition-transform cursor-pointer ${
                         settings.bgRemoveStrength > 0
-                          ? 'bg-[#0066cc] text-white'
-                          : 'bg-white dark:bg-[#2a2a2c] text-[#0066cc] dark:text-[#2997ff] border border-[#e0e0e0] dark:border-white/15'
+                          ? 'bg-[var(--xf-primary)] text-[var(--xf-on-primary)]'
+                          : 'bg-[var(--xf-card)] text-[var(--xf-accent)] border border-[#e0e0e0] dark:border-white/15'
                       }`}
                     >
                       {settings.bgRemoveStrength > 0 ? `On (${settings.bgRemoveStrength}%)` : 'Auto Clean'}
@@ -746,11 +746,11 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
         </div>
 
         {slot.supportsNameDate ? (
-          <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5">
+          <div className="bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <User className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                  <User className="w-4 h-4 text-[var(--xf-accent)]" />
                   <h3 className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.224px]">
                     Name &amp; Date Slate
                   </h3>
@@ -762,12 +762,12 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                     onChange={(e) => onChangeSettings({ nameDateEnabled: e.target.checked })}
                     className="sr-only peer"
                   />
-                  <div className="w-10 h-6 bg-[#d2d2d7] dark:bg-[#424245] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-4 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0066cc]" />
+                  <div className="w-10 h-6 bg-[#d2d2d7] dark:bg-[#424245] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-4 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--xf-primary)]" />
                 </label>
               </div>
 
               {slot.nameDateNote && (
-                <p className="text-[12px] text-[#333333] dark:text-[#cccccc] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10 rounded-[11px] px-3 py-2">
+                <p className="text-[12px] text-[#333333] dark:text-[#cccccc] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10 rounded-[11px] px-3 py-2">
                   {slot.nameDateNote}
                 </p>
               )}
@@ -782,7 +782,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                     value={settings.candidateName}
                     onChange={(e) => onChangeSettings({ candidateName: e.target.value })}
                     placeholder="e.g. DR. SURYA PRAKASH"
-                    className="w-full px-3.5 py-2 text-[14px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/15 rounded-lg text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071e3] uppercase"
+                    className="w-full px-3.5 py-2 text-[14px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/15 rounded-lg text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--xf-focus)] uppercase"
                   />
                 </div>
                 <div>
@@ -796,7 +796,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                       value={settings.photoDate}
                       onChange={(e) => onChangeSettings({ photoDate: e.target.value })}
                       placeholder="DD/MM/YYYY"
-                      className="w-full pl-9 pr-3.5 py-2 text-[14px] font-mono-num bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/15 rounded-lg text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
+                      className="w-full pl-9 pr-3.5 py-2 text-[14px] font-mono-num bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/15 rounded-lg text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--xf-focus)]"
                     />
                   </div>
                 </div>
@@ -804,30 +804,30 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
             </div>
           </div>
         ) : (
-          <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5">
+          <div className="bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5">
             <div className="flex flex-col justify-between h-full">
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <Sliders className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                  <Sliders className="w-4 h-4 text-[var(--xf-accent)]" />
                   <h3 className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.224px]">
                     Signature / Thumb Tips
                   </h3>
                 </div>
                 <ul className="space-y-2.5 text-[13px] text-[#333333] dark:text-[#cccccc] leading-[1.43]">
                   <li className="flex items-start gap-2">
-                    <span className="text-[#0066cc] dark:text-[#2997ff] font-semibold">•</span>
+                    <span className="text-[var(--xf-accent)] font-semibold">•</span>
                     <span>
                       Tap <strong className="font-semibold text-[#1d1d1f] dark:text-white">Auto-Trim Ink</strong> or pinch to center and scale signature strokes cleanly.
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-[#0066cc] dark:text-[#2997ff] font-semibold">•</span>
+                    <span className="text-[var(--xf-accent)] font-semibold">•</span>
                     <span>
                       Use <strong className="font-semibold text-[#1d1d1f] dark:text-white">Clean White Paper (45–70%)</strong> if your phone photo looks dim or grey.
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-[#0066cc] dark:text-[#2997ff] font-semibold">•</span>
+                    <span className="text-[var(--xf-accent)] font-semibold">•</span>
                     <span>
                       Keep <strong className="font-semibold text-[#1d1d1f] dark:text-white">Crisp Black Ink</strong> off when portals require blue stamp-pad thumbprints.
                     </span>

@@ -37,10 +37,10 @@ export const ExamKitBar: React.FC<ExamKitBarProps> = ({
   if (savedItems.length === 0) return null;
 
   return (
-    <section className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5 sm:p-6">
+    <section className="bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#f5f5f7] dark:bg-[#252527] text-[#0066cc] dark:text-[#2997ff] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-full bg-[var(--xf-subtle)] text-[var(--xf-accent)] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center shrink-0">
             <PackageCheck className="w-4 h-4" />
           </div>
           <div>
@@ -56,7 +56,7 @@ export const ExamKitBar: React.FC<ExamKitBarProps> = ({
         <button
           type="button"
           onClick={onDownloadZip}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[14px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[14px] font-normal bg-[var(--xf-primary)] hover:bg-[var(--xf-primary-hover)] text-[var(--xf-on-primary)] active:scale-95 transition-transform cursor-pointer"
         >
           <Archive className="w-4 h-4" />
           Download Kit (.zip)
@@ -72,7 +72,7 @@ export const ExamKitBar: React.FC<ExamKitBarProps> = ({
                 key={slot.id}
                 type="button"
                 onClick={() => onSelectSlot(slot.id)}
-                className="flex items-center justify-between p-3 rounded-[11px] border border-dashed border-[#e0e0e0] dark:border-white/15 bg-[#fafafc] dark:bg-[#252527] hover:border-[#0071e3] text-left transition-colors cursor-pointer"
+                className="flex items-center justify-between p-3 rounded-[11px] border border-dashed border-[#e0e0e0] dark:border-white/15 bg-[var(--xf-subtle)] hover:border-[var(--xf-focus)] text-left transition-colors cursor-pointer"
               >
                 <div>
                   <p className="text-[13px] font-semibold text-[#333333] dark:text-white">
@@ -82,7 +82,7 @@ export const ExamKitBar: React.FC<ExamKitBarProps> = ({
                     Pending · click to prepare
                   </p>
                 </div>
-                <span className="text-[11px] font-normal px-2.5 py-0.5 rounded-full bg-white dark:bg-[#2a2a2c] border border-[#e0e0e0] dark:border-white/15 text-[#0066cc] dark:text-[#2997ff]">
+                <span className="text-[11px] font-normal px-2.5 py-0.5 rounded-full bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/15 text-[var(--xf-accent)]">
                   Add
                 </span>
               </button>
@@ -92,7 +92,7 @@ export const ExamKitBar: React.FC<ExamKitBarProps> = ({
           return (
             <div
               key={slot.id}
-              className="flex items-center gap-2.5 p-2.5 rounded-[11px] border border-[#0071e3] bg-[#f5f5f7] dark:bg-[#252527]"
+              className="flex items-center gap-2.5 p-2.5 rounded-[11px] border border-[var(--xf-focus)] bg-[var(--xf-subtle)]"
             >
               <img
                 src={item.previewUrl}
@@ -101,7 +101,7 @@ export const ExamKitBar: React.FC<ExamKitBarProps> = ({
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0066cc] dark:text-[#2997ff] shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[var(--xf-accent)] shrink-0" />
                   <p className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white truncate">
                     {slot.shortLabel}
                   </p>
@@ -114,7 +114,7 @@ export const ExamKitBar: React.FC<ExamKitBarProps> = ({
                 <button
                   type="button"
                   onClick={() => onDownloadItem(item)}
-                  className="p-1.5 rounded-lg bg-white dark:bg-[#2a2a2c] text-[#0066cc] dark:text-[#2997ff] border border-[#e0e0e0] dark:border-white/15 cursor-pointer"
+                  className="p-1.5 rounded-lg bg-[var(--xf-card)] text-[var(--xf-accent)] border border-[#e0e0e0] dark:border-white/15 cursor-pointer"
                   title={`Download ${item.filename}`}
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -122,7 +122,7 @@ export const ExamKitBar: React.FC<ExamKitBarProps> = ({
                 <button
                   type="button"
                   onClick={() => onRemoveItem(slot.id)}
-                  className="p-1.5 rounded-lg bg-white dark:bg-[#2a2a2c] text-[#7a7a7a] hover:text-[#ff3b30] border border-[#e0e0e0] dark:border-white/15 cursor-pointer"
+                  className="p-1.5 rounded-lg bg-[var(--xf-card)] text-[#7a7a7a] hover:text-[#ff3b30] border border-[#e0e0e0] dark:border-white/15 cursor-pointer"
                   title="Remove from kit"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

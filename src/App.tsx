@@ -13,6 +13,7 @@ import {
   Sun,
   Moon,
   FileText,
+  Palette,
 } from 'lucide-react';
 import {
   EXAM_CORES,
@@ -167,8 +168,36 @@ function getInitialNavState(): InitialNavState {
   };
 }
 
+type PaletteId =
+  | 'clinical-blue'
+  | 'surgical-scrubs'
+  | 'night-monitor'
+  | 'leica-mono'
+  | 'warm-study';
+
+const THEME_OPTIONS: Array<{ id: PaletteId; label: string }> = [
+  { id: 'clinical-blue', label: '1 · Apple Blue' },
+  { id: 'surgical-scrubs', label: '2 · Surgical Scrubs' },
+  { id: 'night-monitor', label: '3 · Night Monitor' },
+  { id: 'leica-mono', label: '4 · Leica Mono' },
+  { id: 'warm-study', label: '5 · Warm Study' },
+];
+
+const STORAGE_PALETTE_KEY = 'xamfix_palette';
+
+function getInitialPalette(): PaletteId {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_PALETTE_KEY) as PaletteId | null;
+    if (saved && THEME_OPTIONS.some((o) => o.id === saved)) return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'clinical-blue';
+}
+
 export function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => getInitialTheme());
+  const [palette, setPalette] = useState<PaletteId>(() => getInitialPalette());
   const [initialNav] = useState<InitialNavState>(() => getInitialNavState());
 
   useEffect(() => {
@@ -179,6 +208,15 @@ export function App() {
       // ignore storage errors
     }
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.xfTheme = palette;
+    try {
+      window.localStorage.setItem(STORAGE_PALETTE_KEY, palette);
+    } catch {
+      // ignore storage errors
+    }
+  }, [palette]);
   const [selectedCategory, setSelectedCategory] = useState<ExamCategory>('all');
   const [selectedCoreId, setSelectedCoreId] = useState<ExamCoreId>(initialNav.coreId);
   const [selectedExamId, setSelectedExamId] = useState<string>(initialNav.examId);
@@ -589,33 +627,50 @@ export function App() {
     EXAM_CORES.find((c) => c.id === selectedCoreId)?.label ?? 'Medical';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5f5f7] text-[#1d1d1f] dark:bg-[#1d1d1f] dark:text-white transition-colors">
+    <div className="min-h-screen flex flex-col bg-[var(--xf-canvas)] text-[#1d1d1f] dark:text-white transition-colors">
       {/* Row 1: Apple Global Nav (44px, pure black) */}
       <nav
         aria-label="Global header"
         className="bg-black text-white h-11 px-4 sm:px-6 flex items-center justify-between text-[12px] tracking-[-0.12px]"
       >
-        <div className="max-w-[1440px] w-full mx-auto flex items-center justify-between gap-3">
+        <div className="max-w-[1440px] w-full mx-auto flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <XamFixLogo className="w-6 h-6" />
             <span className="font-semibold text-[14px] tracking-tight text-white whitespace-nowrap">
               XamFix
             </span>
-            <span className="hidden sm:inline text-[#cccccc] truncate">
+            <span className="hidden md:inline text-[#cccccc] truncate">
               Medical &amp; Dental Exam Studio
             </span>
           </div>
 
-          <div className="flex items-center gap-4 shrink-0">
-            <span className="hidden lg:inline-flex items-center gap-1.5 text-[#cccccc]">
-              <ClipboardPaste className="w-3.5 h-3.5 text-[#2997ff]" />
+          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+            <span className="hidden xl:inline-flex items-center gap-1.5 text-[#cccccc]">
+              <ClipboardPaste className="w-3.5 h-3.5 text-[var(--xf-accent)]" />
               Paste with Ctrl+V
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[#cccccc]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#2997ff]" />
-              <span className="sm:hidden">100% Offline</span>
-              <span className="hidden sm:inline">Offline Browser Processing</span>
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[#cccccc]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[var(--xf-accent)]" />
+              Offline Browser Processing
             </span>
+
+            {/* Temp 5-Theme Selector Dropdown */}
+            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#272729] border border-white/15 text-[11px] sm:text-[12px] text-white cursor-pointer">
+              <Palette className="w-3.5 h-3.5 text-[var(--xf-accent)] shrink-0" />
+              <select
+                aria-label="Choose UI Theme"
+                value={palette}
+                onChange={(e) => setPalette(e.target.value as PaletteId)}
+                className="bg-transparent text-white focus:outline-none cursor-pointer pr-1"
+              >
+                {THEME_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id} className="bg-[#1d1d1f] text-white">
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <button
               type="button"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -630,7 +685,7 @@ export function App() {
       </nav>
 
       {/* Row 2: Frosted Sticky Sub-Nav (52px) */}
-      <header className="sticky top-0 z-30 h-[52px] apple-frosted-bar bg-[#f5f5f7]/80 dark:bg-[#1d1d1f]/80 border-b border-black/[0.08] dark:border-white/[0.1] px-4 sm:px-6 flex items-center">
+      <header className="sticky top-0 z-30 h-[52px] apple-frosted-bar bg-[var(--xf-canvas)]/85 border-b border-black/[0.08] dark:border-white/[0.1] px-4 sm:px-6 flex items-center">
         <div className="max-w-[1440px] w-full mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <h1 className="text-[17px] sm:text-[21px] font-semibold tracking-[0.011em] text-[#1d1d1f] dark:text-white truncate">
@@ -659,7 +714,7 @@ export function App() {
               onClick={() => setStudioMode('photo')}
               className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-[13px] sm:text-[14px] font-normal active:scale-95 transition-transform cursor-pointer ${
                 studioMode === 'photo'
-                  ? 'bg-[#0066cc] text-white'
+                  ? 'bg-[var(--xf-primary)] text-[var(--xf-on-primary)]'
                   : 'bg-transparent text-[#1d1d1f] dark:text-[#cccccc] hover:bg-black/5 dark:hover:bg-white/10'
               }`}
             >
@@ -674,7 +729,7 @@ export function App() {
               onClick={() => setStudioMode('pdf')}
               className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-[13px] sm:text-[14px] font-normal active:scale-95 transition-transform cursor-pointer ${
                 studioMode === 'pdf'
-                  ? 'bg-[#0066cc] text-white'
+                  ? 'bg-[var(--xf-primary)] text-[var(--xf-on-primary)]'
                   : 'bg-transparent text-[#1d1d1f] dark:text-[#cccccc] hover:bg-black/5 dark:hover:bg-white/10'
               }`}
             >
@@ -725,9 +780,9 @@ export function App() {
           {/* Right Area: Active Exam Studio */}
           <div className="lg:col-span-9 space-y-6">
             {/* Compact Core -> Exam Context Utility Card */}
-            <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-[14px] min-w-0">
-                <span className="text-[#0066cc] dark:text-[#2997ff] font-semibold">
+                <span className="text-[var(--xf-accent)] font-semibold">
                   {activeCoreLabel}
                 </span>
                 <span className="text-[#7a7a7a]">/</span>
@@ -743,7 +798,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={handleCopyShareLink}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-normal bg-[#fafafc] hover:bg-[#f0f0f3] dark:bg-[#2a2a2c] dark:hover:bg-[#3a3a3c] border border-[#e0e0e0] dark:border-white/15 text-[#0066cc] dark:text-[#2997ff] active:scale-95 transition-transform cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-normal bg-[var(--xf-subtle)] hover:opacity-85 border border-[#e0e0e0] dark:border-white/15 text-[var(--xf-accent)] active:scale-95 transition-transform cursor-pointer"
                   title="Copy direct exam link to share in WhatsApp/Telegram"
                 >
                   {copiedLink ? (
@@ -764,7 +819,7 @@ export function App() {
                     setOnboardingCore(null);
                     setShowOnboarding(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-normal bg-[var(--xf-primary)] hover:bg-[var(--xf-primary-hover)] text-[var(--xf-on-primary)] active:scale-95 transition-transform cursor-pointer"
                 >
                   <Repeat className="w-3.5 h-3.5" />
                   Change
@@ -773,14 +828,14 @@ export function App() {
             </div>
 
             {/* Exam Header & Document Slot Switcher */}
-            <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5 sm:p-6">
+            <div className="bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5 sm:p-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#f0f0f0] dark:border-white/10">
                 <div>
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.374px] text-[#1d1d1f] dark:text-white">
                       {selectedExam.name}
                     </h2>
-                    <span className="text-[12px] font-normal px-2.5 py-0.5 rounded-full bg-[#f5f5f7] dark:bg-[#2a2a2c] text-[#333333] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/15">
+                    <span className="text-[12px] font-normal px-2.5 py-0.5 rounded-full bg-[var(--xf-chip)] text-[#333333] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/15">
                       {selectedExam.body}
                     </span>
                     <span className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc]">
@@ -796,7 +851,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={handleLoadDemoSample}
-                    className="self-start md:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-normal bg-white dark:bg-transparent text-[#0066cc] dark:text-[#2997ff] border border-[#0066cc] dark:border-[#2997ff] active:scale-95 transition-transform cursor-pointer"
+                    className="self-start md:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-normal bg-transparent text-[var(--xf-accent)] border border-[var(--xf-accent)] active:scale-95 transition-transform cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     Load Demo {activeSlot.shortLabel}
@@ -816,18 +871,18 @@ export function App() {
                       onClick={() => handleSelectSlot(slot.id)}
                       className={`flex items-center gap-2.5 px-4 py-2.5 rounded-full text-left active:scale-95 transition-transform cursor-pointer ${
                         isActive
-                          ? 'bg-white dark:bg-[#2a2a2c] text-[#1d1d1f] dark:text-white border-2 border-[#0071e3]'
-                          : 'bg-[#fafafc] dark:bg-[#252527] text-[#333333] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/15 hover:border-[#0066cc]/60'
+                          ? 'bg-[var(--xf-chip)] text-[#1d1d1f] dark:text-white border-2 border-[var(--xf-focus)]'
+                          : 'bg-[var(--xf-subtle)] text-[#333333] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/15 hover:border-[var(--xf-focus)]/60'
                       }`}
                     >
-                      <span className={isActive ? 'text-[#0066cc] dark:text-[#2997ff]' : 'text-[#7a7a7a] dark:text-[#cccccc]'}>
+                      <span className={isActive ? 'text-[var(--xf-accent)]' : 'text-[#7a7a7a] dark:text-[#cccccc]'}>
                         {KIND_ICON[slot.kind]}
                       </span>
                       <div>
                         <div className="flex items-center gap-1.5">
                           <span className="text-[13px] font-semibold">{slot.label}</span>
                           {saved && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0066cc] dark:text-[#2997ff]" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--xf-accent)]" />
                           )}
                         </div>
                         <p className="text-[11px] font-mono-num text-[#7a7a7a] dark:text-[#cccccc]">
@@ -907,7 +962,7 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#e0e0e0] dark:border-white/10 bg-[#f5f5f7] dark:bg-[#252527] py-8 px-4 text-center">
+      <footer className="border-t border-[#e0e0e0] dark:border-white/10 bg-[var(--xf-subtle)] py-8 px-4 text-center">
         <p className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc] tracking-[-0.12px]">
           Zero-stress exam uploads for medicos — built by a proud medico&apos;s husband ❤️
         </p>

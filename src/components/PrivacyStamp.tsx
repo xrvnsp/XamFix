@@ -8,9 +8,9 @@ interface PrivacyStampProps {
 export const PrivacyStamp: React.FC<PrivacyStampProps> = ({ compact = false }) => {
   if (compact) {
     return (
-      <div className="flex items-start gap-3 px-4 py-3 rounded-[18px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
-        <div className="w-8 h-8 rounded-full bg-white dark:bg-[#2a2a2c] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center shrink-0 mt-0.5">
-          <ShieldCheck className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+      <div className="flex items-start gap-3 px-4 py-3 rounded-[18px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
+        <div className="w-8 h-8 rounded-full bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center shrink-0 mt-0.5">
+          <ShieldCheck className="w-4 h-4 text-[var(--xf-accent)]" />
         </div>
         <div className="min-w-0">
           <p className="text-[12px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
@@ -28,9 +28,9 @@ export const PrivacyStamp: React.FC<PrivacyStampProps> = ({ compact = false }) =
     <div className="mt-5 pt-4 border-t border-[#f0f0f0] dark:border-white/10 flex items-center justify-center gap-3 text-left">
       <div
         aria-label="Verified Local Processing Seal"
-        className="w-11 h-11 rounded-full bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/15 flex flex-col items-center justify-center shrink-0 select-none"
+        className="w-11 h-11 rounded-full bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/15 flex flex-col items-center justify-center shrink-0 select-none"
       >
-        <Lock className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+        <Lock className="w-4 h-4 text-[var(--xf-accent)]" />
         <span className="text-[7px] font-semibold uppercase tracking-tight text-[#333333] dark:text-[#cccccc] mt-0.5">
           LOCAL
         </span>

@@ -55,20 +55,20 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
       aria-label="Exam quick setup"
       className="max-w-[980px] mx-auto py-4 sm:py-8 px-1"
     >
-      <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] overflow-hidden">
+      <div className="bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] overflow-hidden">
         {/* Museum-Gallery Display Header */}
-        <div className="px-6 sm:px-10 py-8 sm:py-10 border-b border-[#f0f0f0] dark:border-white/10 bg-[#fafafc] dark:bg-[#252527]">
+        <div className="px-6 sm:px-10 py-8 sm:py-10 border-b border-[#f0f0f0] dark:border-white/10 bg-[var(--xf-subtle)]">
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-3">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-[12px] font-normal bg-white dark:bg-[#2a2a2c] text-[#0066cc] dark:text-[#2997ff] border border-[#e0e0e0] dark:border-white/15">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-[12px] font-normal bg-[var(--xf-card)] text-[var(--xf-accent)] border border-[#e0e0e0] dark:border-white/15">
                   {activeCore ? 'Step 2 of 2 · Pick Exam' : 'Step 1 of 2 · Choose Core'}
                 </span>
                 {activeCore && (
                   <button
                     type="button"
                     onClick={onBackToCores}
-                    className="inline-flex items-center gap-1 text-[14px] font-normal text-[#0066cc] dark:text-[#2997ff] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[14px] font-normal text-[var(--xf-accent)] hover:underline cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     All Cores
@@ -93,7 +93,7 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
                 type="button"
                 onClick={onDismiss}
                 aria-label="Back to studio"
-                className="w-11 h-11 rounded-full bg-[#d2d2d7]/50 dark:bg-[#2a2a2c] text-[#1d1d1f] dark:text-white flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0"
+                className="w-11 h-11 rounded-full bg-rose-500/12 hover:bg-rose-500/22 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 text-rose-600 dark:text-rose-400 border border-rose-500/30 flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -101,7 +101,7 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
           </div>
 
           {!activeCore && (
-            <div className="mt-6 p-5 rounded-[18px] bg-white dark:bg-[#2a2a2c] border border-[#e0e0e0] dark:border-white/10">
+            <div className="mt-6 p-5 rounded-[18px] bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10">
               <p className="text-[14px] sm:text-[15px] leading-[1.47] text-[#333333] dark:text-[#cccccc]">
                 <strong className="font-semibold text-[#1d1d1f] dark:text-white">
                   Built for NEET PG, INI-CET, NEET UG, NEET MDS &amp; Counselling:
@@ -113,7 +113,7 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
                   (label) => (
                     <span
                       key={label}
-                      className="text-[12px] font-normal px-3 py-1 rounded-full bg-[#f5f5f7] dark:bg-[#252527] text-[#1d1d1f] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/10"
+                      className="text-[12px] font-normal px-3 py-1 rounded-full bg-[var(--xf-chip)] text-[#1d1d1f] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/10"
                     >
                       {label}
                     </span>
@@ -133,11 +133,11 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
                   key={core.id}
                   type="button"
                   onClick={() => onSelectCore(core.id)}
-                  className={`rounded-[18px] border border-[#e0e0e0] dark:border-white/10 bg-[#fafafc] dark:bg-[#2a2a2c] hover:border-[#0071e3] dark:hover:border-[#2997ff] text-left p-5 flex items-start gap-4 active:scale-[0.98] transition-all cursor-pointer group ${
+                  className={`rounded-[18px] border border-[#e0e0e0] dark:border-white/10 bg-[var(--xf-subtle)] hover:border-[var(--xf-focus)] text-left p-5 flex items-start gap-4 active:scale-[0.98] transition-all cursor-pointer group ${
                     core.id === 'custom' ? 'sm:col-span-2' : ''
                   }`}
                 >
-                  <div className="w-11 h-11 rounded-full bg-white dark:bg-[#252527] text-[#0066cc] dark:text-[#2997ff] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-full bg-[var(--xf-card)] text-[var(--xf-accent)] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center shrink-0">
                     {CORE_ICONS[core.id]}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -145,7 +145,7 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
                       <h3 className="text-[17px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.374px]">
                         {core.label}
                       </h3>
-                      <ArrowRight className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff] group-hover:translate-x-0.5 transition-transform shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-[var(--xf-accent)] group-hover:translate-x-0.5 transition-transform shrink-0" />
                     </div>
                     <p className="text-[14px] text-[#333333] dark:text-[#cccccc] mt-0.5">
                       {core.tagline}
@@ -164,14 +164,14 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
                   key={exam.id}
                   type="button"
                   onClick={() => onSelectExam(activeCore.id, exam.id)}
-                  className="w-full text-left p-5 rounded-[18px] border border-[#e0e0e0] dark:border-white/10 bg-[#fafafc] dark:bg-[#2a2a2c] hover:border-[#0071e3] dark:hover:border-[#2997ff] cursor-pointer group flex flex-col justify-between gap-4 active:scale-[0.98] transition-all"
+                  className="w-full text-left p-5 rounded-[18px] border border-[#e0e0e0] dark:border-white/10 bg-[var(--xf-subtle)] hover:border-[var(--xf-focus)] cursor-pointer group flex flex-col justify-between gap-4 active:scale-[0.98] transition-all"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-[17px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.374px]">
                         {exam.name}
                       </h3>
-                      <span className="shrink-0 text-[11px] font-normal px-2.5 py-0.5 rounded-full bg-white dark:bg-[#252527] text-[#333333] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/15">
+                      <span className="shrink-0 text-[11px] font-normal px-2.5 py-0.5 rounded-full bg-[var(--xf-card)] text-[#333333] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/15">
                         {exam.body}
                       </span>
                     </div>
@@ -185,14 +185,14 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
                       {exam.slots.map((s) => (
                         <span
                           key={s.id}
-                          className="inline-flex items-center gap-1 text-[11px] font-normal px-2.5 py-0.5 rounded-full bg-white dark:bg-[#252527] text-[#1d1d1f] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/10"
+                          className="inline-flex items-center gap-1 text-[11px] font-normal px-2.5 py-0.5 rounded-full bg-[var(--xf-card)] text-[#1d1d1f] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/10"
                         >
-                          <CheckCircle2 className="w-3 h-3 text-[#0066cc] dark:text-[#2997ff]" />
+                          <CheckCircle2 className="w-3 h-3 text-[var(--xf-accent)]" />
                           {s.shortLabel}
                         </span>
                       ))}
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff] group-hover:translate-x-0.5 transition-transform shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-[var(--xf-accent)] group-hover:translate-x-0.5 transition-transform shrink-0" />
                   </div>
                 </button>
               ))}

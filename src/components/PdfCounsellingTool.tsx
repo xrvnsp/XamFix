@@ -144,7 +144,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
   return (
     <div className="max-w-[1068px] mx-auto space-y-6">
       {/* Header & Target KB Configurator */}
-      <div className="bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5 sm:p-6">
+      <div className="bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#f0f0f0] dark:border-white/10">
           <div>
             <h2 className="text-[22px] sm:text-[26px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.374px]">
@@ -155,7 +155,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 bg-[#f5f5f7] dark:bg-[#252527] p-1 rounded-full border border-[#e0e0e0] dark:border-white/10 shrink-0 self-start">
+          <div className="inline-flex items-center gap-1.5 bg-[var(--xf-subtle)] p-1 rounded-full border border-[#e0e0e0] dark:border-white/10 shrink-0 self-start">
             <button
               type="button"
               onClick={() => {
@@ -165,7 +165,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
               }}
               className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-normal active:scale-95 transition-transform cursor-pointer ${
                 subMode === 'compress-pdf'
-                  ? 'bg-[#0066cc] text-white'
+                  ? 'bg-[var(--xf-primary)] text-[var(--xf-on-primary)]'
                   : 'text-[#333333] dark:text-[#cccccc]'
               }`}
             >
@@ -181,7 +181,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
               }}
               className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-normal active:scale-95 transition-transform cursor-pointer ${
                 subMode === 'images-to-pdf'
-                  ? 'bg-[#0066cc] text-white'
+                  ? 'bg-[var(--xf-primary)] text-[var(--xf-on-primary)]'
                   : 'text-[#333333] dark:text-[#cccccc]'
               }`}
             >
@@ -208,8 +208,8 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                   }}
                   className={`px-4 py-2 rounded-full text-left active:scale-95 transition-transform cursor-pointer ${
                     active
-                      ? 'bg-white dark:bg-[#2a2a2c] text-[#1d1d1f] dark:text-white border-2 border-[#0071e3]'
-                      : 'bg-[#fafafc] dark:bg-[#252527] text-[#333333] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/15 hover:border-[#0066cc]/60'
+                      ? 'bg-[var(--xf-chip)] text-[#1d1d1f] dark:text-white border-2 border-[var(--xf-focus)]'
+                      : 'bg-[var(--xf-subtle)] text-[#333333] dark:text-[#cccccc] border border-[#e0e0e0] dark:border-white/15 hover:border-[var(--xf-focus)]/60'
                   }`}
                 >
                   <div className="text-[13px] font-semibold font-mono-num">≤ {p.label}</div>
@@ -219,13 +219,13 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
             })}
           </div>
 
-          <div className="md:col-span-5 p-3.5 rounded-[11px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+          <div className="md:col-span-5 p-3.5 rounded-[11px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
             <div className="flex justify-between text-[12px] mb-1.5">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#1d1d1f] dark:text-white">
-                <Gauge className="w-3.5 h-3.5 text-[#0066cc] dark:text-[#2997ff]" />
+                <Gauge className="w-3.5 h-3.5 text-[var(--xf-accent)]" />
                 Max PDF Size Limit
               </span>
-              <span className="font-mono-num font-semibold text-[#0066cc] dark:text-[#2997ff]">
+              <span className="font-mono-num font-semibold text-[var(--xf-accent)]">
                 {targetMaxKB} KB
               </span>
             </div>
@@ -255,11 +255,11 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
       {/* Main 2-column PDF Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Upload / Page List */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-6">
+        <div className="lg:col-span-7 bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-6">
           {subMode === 'compress-pdf' ? (
             <div className="space-y-4">
-              <div className="border border-dashed border-[#e0e0e0] dark:border-white/15 rounded-[18px] p-7 text-center bg-[#f5f5f7] dark:bg-[#252527]">
-                <div className="w-12 h-12 rounded-full bg-white dark:bg-[#2a2a2c] text-[#0066cc] dark:text-[#2997ff] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center mx-auto mb-4">
+              <div className="border border-dashed border-[#e0e0e0] dark:border-white/15 rounded-[18px] p-7 text-center bg-[var(--xf-subtle)]">
+                <div className="w-12 h-12 rounded-full bg-[var(--xf-card)] text-[var(--xf-accent)] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center mx-auto mb-4">
                   <FileText className="w-5 h-5" />
                 </div>
                 <h3 className="text-[17px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.374px]">
@@ -275,7 +275,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                   <button
                     type="button"
                     onClick={() => pdfInputRef.current?.click()}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[14px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[14px] font-normal bg-[var(--xf-primary)] hover:bg-[var(--xf-primary-hover)] text-[var(--xf-on-primary)] active:scale-95 transition-transform cursor-pointer"
                   >
                     <Upload className="w-4 h-4" />
                     {pdfFile ? 'Choose Another PDF' : 'Select PDF'}
@@ -283,7 +283,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                   <button
                     type="button"
                     onClick={handleLoadDemoPdf}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[14px] font-normal bg-white dark:bg-transparent text-[#0066cc] dark:text-[#2997ff] border border-[#0066cc] dark:border-[#2997ff] active:scale-95 transition-transform cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[14px] font-normal bg-transparent text-[var(--xf-accent)] border border-[var(--xf-accent)] active:scale-95 transition-transform cursor-pointer"
                   >
                     <Sparkles className="w-4 h-4" />
                     Try Sample Certificate PDF
@@ -306,7 +306,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                   type="button"
                   disabled={isWorking}
                   onClick={() => runPdfCompression(pdfFile, targetMaxKB)}
-                  className="w-full py-2.5 px-4 rounded-full text-[14px] font-normal bg-[#fafafc] hover:bg-[#f0f0f3] dark:bg-[#2a2a2c] dark:hover:bg-[#3a3a3c] text-[#0066cc] dark:text-[#2997ff] border border-[#e0e0e0] dark:border-white/15 active:scale-95 transition-transform cursor-pointer disabled:opacity-40"
+                  className="w-full py-2.5 px-4 rounded-full text-[14px] font-normal bg-[var(--xf-subtle)] hover:opacity-85 text-[var(--xf-accent)] border border-[#e0e0e0] dark:border-white/15 active:scale-95 transition-transform cursor-pointer disabled:opacity-40"
                 >
                   Re-compress to ≤ {targetMaxKB} KB
                 </button>
@@ -326,7 +326,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
                 <button
                   type="button"
                   onClick={() => imgsInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-normal bg-[var(--xf-primary)] hover:bg-[var(--xf-primary-hover)] text-[var(--xf-on-primary)] active:scale-95 transition-transform cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   Add Pages
@@ -430,7 +430,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
         </div>
 
         {/* Right: PDF Output & Compliance */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#272729] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-6 space-y-5">
+        <div className="lg:col-span-5 bg-[var(--xf-card)] border border-[#e0e0e0] dark:border-white/10 rounded-[18px] p-6 space-y-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.224px]">
               PDF Output &amp; Compliance
@@ -439,8 +439,8 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
               <span
                 className={`inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full ${
                   underLimit
-                    ? 'bg-[#0066cc] text-white'
-                    : 'bg-[#f5f5f7] dark:bg-[#2a2a2c] text-[#ff9f0a] border border-[#ff9f0a]/40'
+                    ? 'bg-[var(--xf-primary)] text-[var(--xf-on-primary)]'
+                    : 'bg-[var(--xf-chip)] text-[#ff9f0a] border border-[#ff9f0a]/40'
                 }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -453,7 +453,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
 
           {isWorking ? (
             <div className="py-12 text-center">
-              <div className="w-8 h-8 border-2 border-[#0066cc] dark:border-[#2997ff] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <div className="w-8 h-8 border-2 border-[var(--xf-accent)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
               <p className="text-[13px] text-[#7a7a7a] dark:text-[#cccccc]">
                 {statusMsg || 'Processing PDF locally…'}
               </p>
@@ -461,19 +461,19 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
           ) : result ? (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-2.5 text-center">
-                <div className="p-3 rounded-[11px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+                <div className="p-3 rounded-[11px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
                   <p className="text-[11px] text-[#7a7a7a] dark:text-[#cccccc]">Original</p>
                   <p className="text-[13px] font-semibold font-mono-num text-[#1d1d1f] dark:text-white mt-0.5">
                     {result.originalKB.toFixed(1)} KB
                   </p>
                 </div>
-                <div className="p-3 rounded-[11px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+                <div className="p-3 rounded-[11px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
                   <p className="text-[11px] text-[#7a7a7a] dark:text-[#cccccc]">Compressed</p>
-                  <p className="text-[13px] font-semibold font-mono-num text-[#0066cc] dark:text-[#2997ff] mt-0.5">
+                  <p className="text-[13px] font-semibold font-mono-num text-[var(--xf-accent)] mt-0.5">
                     {result.sizeKB.toFixed(1)} KB
                   </p>
                 </div>
-                <div className="p-3 rounded-[11px] bg-[#f5f5f7] dark:bg-[#252527] border border-[#e0e0e0] dark:border-white/10">
+                <div className="p-3 rounded-[11px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
                   <p className="text-[11px] text-[#7a7a7a] dark:text-[#cccccc]">Pages</p>
                   <p className="text-[13px] font-semibold font-mono-num text-[#1d1d1f] dark:text-white mt-0.5">
                     {result.pageCount}
@@ -499,7 +499,7 @@ export const PdfCounsellingTool: React.FC<PdfCounsellingToolProps> = ({ onDownlo
               <button
                 type="button"
                 onClick={handleDownload}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-[15px] font-normal bg-[#0066cc] hover:bg-[#0071e3] text-white active:scale-95 transition-transform cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-[15px] font-normal bg-[var(--xf-primary)] hover:bg-[var(--xf-primary-hover)] text-[var(--xf-on-primary)] active:scale-95 transition-transform cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 Download Compressed PDF

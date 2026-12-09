@@ -1,11 +1,157 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Default: Apple Clinical Blue */
+:root {
+  --xf-canvas: #f5f5f7;
+  --xf-card: #ffffff;
+  --xf-subtle: #fafafc;
+  --xf-chip: #f5f5f7;
+  --xf-primary: #0066cc;
+  --xf-primary-hover: #0071e3;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #0066cc;
+  --xf-focus: #0071e3;
+  --xf-check-a: #f5f5f7;
+  --xf-check-b: #ebebef;
+}
+
+html.dark {
+  --xf-canvas: #1d1d1f;
+  --xf-card: #272729;
+  --xf-subtle: #252527;
+  --xf-chip: #2a2a2c;
+  --xf-primary: #0066cc;
+  --xf-primary-hover: #0071e3;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #2997ff;
+  --xf-focus: #2997ff;
+  --xf-check-a: #1d1d1f;
+  --xf-check-b: #252527;
+}
+
+/* 2. Surgical Scrubs (Medical Emerald) */
+html[data-xf-theme='surgical-scrubs'] {
+  --xf-canvas: #f3f7f5;
+  --xf-card: #ffffff;
+  --xf-subtle: #f8fbf9;
+  --xf-chip: #edf5f1;
+  --xf-primary: #047857;
+  --xf-primary-hover: #059669;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #047857;
+  --xf-focus: #059669;
+  --xf-check-a: #f3f7f5;
+  --xf-check-b: #e5eee9;
+}
+
+html.dark[data-xf-theme='surgical-scrubs'] {
+  --xf-canvas: #121c18;
+  --xf-card: #192621;
+  --xf-subtle: #16221d;
+  --xf-chip: #20312a;
+  --xf-primary: #059669;
+  --xf-primary-hover: #10b981;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #34d399;
+  --xf-focus: #34d399;
+  --xf-check-a: #121c18;
+  --xf-check-b: #192621;
+}
+
+/* 3. Radiology / PACS Night Monitor */
+html[data-xf-theme='night-monitor'] {
+  --xf-canvas: #f2f6fa;
+  --xf-card: #ffffff;
+  --xf-subtle: #f7fafd;
+  --xf-chip: #eaf1f8;
+  --xf-primary: #0284c7;
+  --xf-primary-hover: #0369a1;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #0284c7;
+  --xf-focus: #0284c7;
+  --xf-check-a: #f2f6fa;
+  --xf-check-b: #e3ecf5;
+}
+
+html.dark[data-xf-theme='night-monitor'] {
+  --xf-canvas: #0b0f17;
+  --xf-card: #131a26;
+  --xf-subtle: #101622;
+  --xf-chip: #1b2434;
+  --xf-primary: #0284c7;
+  --xf-primary-hover: #0ea5e9;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #38bdf8;
+  --xf-focus: #38bdf8;
+  --xf-check-a: #0b0f17;
+  --xf-check-b: #131a26;
+}
+
+/* 4. Monochrome Leica Studio */
+html[data-xf-theme='leica-mono'] {
+  --xf-canvas: #f4f4f5;
+  --xf-card: #ffffff;
+  --xf-subtle: #fafafa;
+  --xf-chip: #ececee;
+  --xf-primary: #1d1d1f;
+  --xf-primary-hover: #333336;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #1d1d1f;
+  --xf-focus: #1d1d1f;
+  --xf-check-a: #f4f4f5;
+  --xf-check-b: #e4e4e7;
+}
+
+html.dark[data-xf-theme='leica-mono'] {
+  --xf-canvas: #141416;
+  --xf-card: #1e1e21;
+  --xf-subtle: #19191c;
+  --xf-chip: #27272b;
+  --xf-primary: #ffffff;
+  --xf-primary-hover: #e5e5ea;
+  --xf-on-primary: #1d1d1f;
+  --xf-accent: #ffffff;
+  --xf-focus: #ffffff;
+  --xf-check-a: #141416;
+  --xf-check-b: #1e1e21;
+}
+
+/* 5. Warm Study Amber (Late-Night Eye-Comfort Mode) */
+html[data-xf-theme='warm-study'] {
+  --xf-canvas: #f7f4ee;
+  --xf-card: #fffdf9;
+  --xf-subtle: #faf7f1;
+  --xf-chip: #efeae0;
+  --xf-primary: #b45309;
+  --xf-primary-hover: #92400e;
+  --xf-on-primary: #ffffff;
+  --xf-accent: #b45309;
+  --xf-focus: #d97706;
+  --xf-check-a: #f7f4ee;
+  --xf-check-b: #ebe5d9;
+}
+
+html.dark[data-xf-theme='warm-study'] {
+  --xf-canvas: #1c1917;
+  --xf-card: #26221f;
+  --xf-subtle: #211e1b;
+  --xf-chip: #302a26;
+  --xf-primary: #d97706;
+  --xf-primary-hover: #f59e0b;
+  --xf-on-primary: #1c1917;
+  --xf-accent: #fbbf24;
+  --xf-focus: #f59e0b;
+  --xf-check-a: #1c1917;
+  --xf-check-b: #26221f;
+}
+
 @layer base {
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
     letter-spacing: -0.014em;
     font-feature-settings: "ss03" 1;
+    background-color: var(--xf-canvas);
   }
 
   h1, h2, h3, .font-display {
@@ -20,37 +166,18 @@
   }
 }
 
-/* Single system elevation reserved strictly for product/output imagery */
 .apple-product-shadow {
   box-shadow: 3px 5px 30px 0 rgba(0, 0, 0, 0.22);
 }
 
-/* Frosted sticky sub-nav matching Apple Store/Product bar */
 .apple-frosted-bar {
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
 
-@keyframes shine {
-  0% {
-    background-position: 100% 0;
-  }
-  100% {
-    background-position: -100% 0;
-  }
-}
-
-.animate-shine {
-  animation: shine 4s linear infinite;
-}
-
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes popIn {
@@ -73,14 +200,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-shine,
   .animate-fade-in,
   .animate-pop-in {
     animation: none;
   }
 }
 
-/* Apple-minimal Action Blue range sliders */
+/* Range Sliders */
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
@@ -109,24 +235,18 @@ input[type='range']::-webkit-slider-thumb {
   height: 18px;
   margin-top: -7px;
   border-radius: 9999px;
-  background: #0066cc;
-  border: 2px solid #ffffff;
+  background: var(--xf-accent);
+  border: 2px solid var(--xf-card);
   transition: transform 0.12s ease, background-color 0.12s ease;
-}
-
-.dark input[type='range']::-webkit-slider-thumb {
-  background: #2997ff;
-  border-color: #1d1d1f;
 }
 
 input[type='range']:hover::-webkit-slider-thumb,
 input[type='range']:active::-webkit-slider-thumb {
-  background: #0071e3;
   transform: scale(1.1);
 }
 
 input[type='range']:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid #0071e3;
+  outline: 2px solid var(--xf-focus);
   outline-offset: 2px;
 }
 
@@ -144,38 +264,23 @@ input[type='range']::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #0066cc;
-  border: 2px solid #ffffff;
+  background: var(--xf-accent);
+  border: 2px solid var(--xf-card);
   transition: transform 0.12s ease, background-color 0.12s ease;
 }
 
-.dark input[type='range']::-moz-range-thumb {
-  background: #2997ff;
-  border-color: #1d1d1f;
-}
-
-/* Gallery neutral surface grid for transparent/crop preview stage */
+/* Gallery neutral surface grid */
 .checkerboard-bg {
-  background-color: #f5f5f7;
+  background-color: var(--xf-check-a);
   background-image:
-    linear-gradient(45deg, #ebebef 25%, transparent 25%),
-    linear-gradient(-45deg, #ebebef 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #ebebef 75%),
-    linear-gradient(-45deg, transparent 75%, #ebebef 75%);
+    linear-gradient(45deg, var(--xf-check-b) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--xf-check-b) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--xf-check-b) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--xf-check-b) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
 
-.dark .checkerboard-bg {
-  background-color: #1d1d1f;
-  background-image:
-    linear-gradient(45deg, #252527 25%, transparent 25%),
-    linear-gradient(-45deg, #252527 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #252527 75%),
-    linear-gradient(-45deg, transparent 75%, #252527 75%);
-}
-
-/* Custom slim scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
