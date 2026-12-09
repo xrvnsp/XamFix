@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Stethoscope,
   HeartPulse,
@@ -26,12 +26,50 @@ interface OnboardingPickerProps {
   onDismiss?: () => void;
 }
 
-const CORE_ICONS: Record<ExamCoreId, React.ReactNode> = {
-  medical: <Stethoscope className="w-5 h-5" />,
-  dental: <Smile className="w-5 h-5" />,
-  counselling: <Building2 className="w-5 h-5" />,
-  nursing: <HeartPulse className="w-5 h-5" />,
-  custom: <SlidersHorizontal className="w-5 h-5" />,
+const CORE_ICON_CONFIG: Record<
+  ExamCoreId,
+  { notoCode: string; fallback: React.ReactNode }
+> = {
+  medical: {
+    notoCode: '1fa7a',
+    fallback: <Stethoscope className="w-5 h-5" />,
+  },
+  dental: {
+    notoCode: '1f601',
+    fallback: <Smile className="w-5 h-5" />,
+  },
+  counselling: {
+    notoCode: '1f393',
+    fallback: <Building2 className="w-5 h-5" />,
+  },
+  nursing: {
+    notoCode: '1f493',
+    fallback: <HeartPulse className="w-5 h-5" />,
+  },
+  custom: {
+    notoCode: '2699',
+    fallback: <SlidersHorizontal className="w-5 h-5" />,
+  },
+};
+
+const NotoCoreIcon: React.FC<{ coreId: ExamCoreId }> = ({ coreId }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+  const { notoCode, fallback } = CORE_ICON_CONFIG[coreId];
+  const src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${notoCode}/512.webp`;
+
+  if (imgFailed) {
+    return <>{fallback}</>;
+  }
+
+  return (
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      onError={() => setImgFailed(true)}
+      className="w-7 h-7 object-contain"
+    />
+  );
 };
 
 export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
@@ -138,7 +176,7 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
                   }`}
                 >
                   <div className="w-11 h-11 rounded-full bg-[var(--xf-card)] text-[var(--xf-accent)] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center shrink-0">
-                    {CORE_ICONS[core.id]}
+                    <NotoCoreIcon coreId={core.id} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
