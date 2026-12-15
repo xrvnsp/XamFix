@@ -307,7 +307,7 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-4xl max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col rounded-2xl bg-[var(--xf-card)] border border-black/10 dark:border-white/15 shadow-2xl overflow-hidden animate-pop-in"
+        className="relative w-full max-w-6xl max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-1.5rem)] flex flex-col rounded-2xl bg-[var(--xf-card)] border border-black/10 dark:border-white/15 shadow-2xl overflow-hidden animate-pop-in"
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-2 px-3.5 sm:px-4 py-2.5 border-b border-black/10 dark:border-white/10">

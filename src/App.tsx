@@ -304,10 +304,6 @@ export function App() {
   };
 
   const handleLogoClick = () => {
-    if (studioMode === 'photo' && showOnboarding && onboardingCore === null) {
-      setShowTour(true);
-      return;
-    }
     setStudioMode('photo');
     setOnboardingCore(null);
     setShowOnboarding(true);
@@ -720,11 +716,7 @@ export function App() {
             <button
               type="button"
               onClick={handleLogoClick}
-              title={
-                studioMode === 'photo' && showOnboarding && onboardingCore === null
-                  ? 'Watch 35s Studio Tour'
-                  : 'Back to Track Selector (Home)'
-              }
+              title="Back to Onboarding (Choose Core)"
               className="inline-flex items-center gap-2.5 rounded-lg py-0.5 pr-1 hover:opacity-85 active:scale-[0.98] transition cursor-pointer shrink-0"
             >
               <XamFixLogo className="w-6 h-6" />

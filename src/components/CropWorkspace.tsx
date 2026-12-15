@@ -638,26 +638,26 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
             <div className="space-y-3.5">
               {/* Mobile/Tablet/Compact-Laptop Live Result Strip so output is visible right next to sliders */}
               {processedPreviewUrl && (
-                <div className="xl:hidden flex items-center gap-3 p-2.5 rounded-[12px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
-                  <div className="w-16 h-16 rounded-lg bg-white border border-black/10 overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="xl:hidden flex flex-col sm:flex-row items-center gap-3.5 p-3 rounded-[14px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
+                  <div className="w-36 h-44 sm:w-40 sm:h-48 rounded-xl bg-white border border-black/10 shadow-sm overflow-hidden shrink-0 flex items-center justify-center p-1">
                     <img
                       src={processedPreviewUrl}
                       alt="Live processed preview"
                       className="w-full h-full object-contain"
                     />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[12px] font-semibold text-[#1d1d1f] dark:text-white">
+                  <div className="min-w-0 flex-1 text-center sm:text-left">
+                    <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                      <span className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white">
                         Live Output Preview
                       </span>
                       {processedSizeKB !== null && (
-                        <span className="text-[11px] font-mono-num px-2 py-0.5 rounded-full bg-[var(--xf-primary-soft)] text-[var(--xf-primary)] dark:text-[var(--xf-accent)]">
+                        <span className="text-[11px] font-mono-num px-2.5 py-0.5 rounded-full bg-[var(--xf-primary-soft)] text-[var(--xf-primary)] dark:text-[var(--xf-accent)]">
                           {isProcessing ? 'Updating…' : `${processedSizeKB.toFixed(1)} KB`}
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-[#7a7a7a] dark:text-[#cccccc] mt-0.5">
+                    <p className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc] mt-1">
                       Updates live as you drag sliders below — no scrolling needed.
                     </p>
                   </div>
