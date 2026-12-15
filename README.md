@@ -1,5 +1,7 @@
 # XamFix — Medical & Dental Exam Photo, Signature, Thumb & PDF Studio
 
+**Skip 5 websites. One studio for every exam upload.**
+
 **Live Website:** **[https://xamfix.pages.dev/](https://xamfix.pages.dev/)**
 
 **Direct Mode & Exam Links:**

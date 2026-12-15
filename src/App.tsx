@@ -665,7 +665,7 @@ export function App() {
               XamFix
             </span>
             <span className="hidden md:inline text-[#cccccc] truncate">
-              Medical &amp; Dental Exam Studio
+              Skip 5 websites. One studio for every exam upload.
             </span>
           </div>
 

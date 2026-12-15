@@ -122,7 +122,7 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
               <p className="text-[17px] text-[#7a7a7a] dark:text-[#cccccc] mt-2 leading-[1.47] tracking-[-0.374px]">
                 {activeCore
                   ? 'Choose an exam to load exact photo, signature, and thumb dimensions and KB caps.'
-                  : 'Pick your track below. We save your selection automatically for your next session.'}
+                  : 'Skip 5 websites. One studio for every exam upload — pick your track below.'}
               </p>
             </div>
 
