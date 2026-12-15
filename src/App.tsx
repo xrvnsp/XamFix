@@ -613,6 +613,7 @@ export function App() {
       fileName: filename,
       detailLine: `${activeResult.widthPx}×${activeResult.heightPx} px · ${activeResult.sizeKB.toFixed(1)} KB · ${activeSlot.dpi} DPI`,
       isKit: false,
+      shareUrl: `https://xamfix.pages.dev/?exam=${encodeURIComponent(selectedExam.id)}`,
     });
   };
 
@@ -666,6 +667,7 @@ export function App() {
       fileName: item.filename,
       detailLine: `${item.widthPx}×${item.heightPx} px · ${item.sizeKB.toFixed(1)} KB`,
       isKit: false,
+      shareUrl: `https://xamfix.pages.dev/?exam=${encodeURIComponent(item.examId)}`,
     });
   };
 
@@ -683,6 +685,7 @@ export function App() {
       fileName: zipFilename,
       detailLine: `${currentExamKitItems.length} ${currentExamKitItems.length === 1 ? 'file' : 'files'} bundled · ${totalKB.toFixed(1)} KB total`,
       isKit: true,
+      shareUrl: `https://xamfix.pages.dev/?exam=${encodeURIComponent(selectedExam.id)}`,
     });
   };
 
@@ -856,6 +859,7 @@ export function App() {
                 fileName: filename,
                 detailLine,
                 isKit: false,
+                shareUrl: 'https://xamfix.pages.dev/?mode=pdf',
               })
             }
           />

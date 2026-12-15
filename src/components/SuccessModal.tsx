@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, X, Sparkles } from 'lucide-react';
+import { CheckCircle2, X, Sparkles, Share2, Check, MessageCircle } from 'lucide-react';
 
 export interface DownloadCelebrationInfo {
   examName: string;
   fileName: string;
   detailLine: string;
   isKit: boolean;
+  shareUrl?: string;
 }
 
 interface SuccessModalProps {
@@ -125,6 +126,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({ info, onClose }) => 
     y: 30,
     active: false,
   });
+  const [copiedShare, setCopiedShare] = useState(false);
 
   useEffect(() => {
     if (!info) return;
@@ -140,6 +142,34 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({ info, onClose }) => 
   const displayExam =
     info.examName.toLowerCase() === 'custom spec' ? 'Exam' : info.examName;
   const animKey = `${info.examName}-${info.fileName}-${info.detailLine}`;
+  const templateUrl =
+    info.shareUrl ??
+    (typeof window !== 'undefined' ? window.location.href : 'https://xamfix.pages.dev/');
+  const richShareText = `🩺 Formatted my ${displayExam} upload on XamFix in seconds — exact portal px & KB, zero ads, 100% offline in-browser.\n\nSkip 5 websites. Open ${displayExam} template:\n${templateUrl}`;
+
+  const handleShareTemplate = async () => {
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: `XamFix · ${displayExam} Upload Template`,
+          text: `Formatted my ${displayExam} upload on XamFix in seconds — exact px & KB, 100% offline, zero ads.`,
+          url: templateUrl,
+        });
+        return;
+      } catch {
+        // user cancelled or unsupported — fall back to clipboard copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(richShareText);
+      setCopiedShare(true);
+      window.setTimeout(() => setCopiedShare(false), 2200);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(richShareText)}`;
 
   return (
     <div
@@ -241,6 +271,36 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({ info, onClose }) => 
             >
               Continue
             </button>
+
+            <div className="relative z-10 mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <button
+                type="button"
+                onClick={handleShareTemplate}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full text-[13px] font-medium bg-[var(--xf-primary-soft)] text-[var(--xf-primary)] dark:text-[var(--xf-accent)] border border-[var(--xf-primary)]/25 hover:opacity-90 active:scale-95 transition cursor-pointer"
+              >
+                {copiedShare ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Template Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Share {displayExam} Template</span>
+                  </>
+                )}
+              </button>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full text-[13px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 transition"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
 
             <p className="relative z-10 mt-4 text-[12px] text-[#7a7a7a] dark:text-[#cccccc]">
               Zero-stress exam uploads for medicos — built by a proud medico&apos;s husband ❤️

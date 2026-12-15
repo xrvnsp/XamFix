@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pause, Play, RotateCcw, X } from 'lucide-react';
+import { Monitor, Pause, Play, RotateCcw, Smartphone, X } from 'lucide-react';
 import { XamFixLogo } from './XamFixLogo';
 
 interface TourModalProps {
   open: boolean;
   onClose: () => void;
 }
+
+type TourMode = 'landscape' | 'portrait';
 
 type Shot = [
   start: number,
@@ -58,11 +60,78 @@ function ease(n: number): number {
   return clamped * clamped * (3 - 2 * clamped);
 }
 
+function drawCursor(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  sx: number,
+  sy: number,
+  factor: number,
+  tx: number,
+  ty: number,
+  p: number
+) {
+  const progress = ease((p - 0.08) * 1.95);
+  const dx = x + width * 0.76 * (1 - progress) + (tx - sx) * factor * progress;
+  const dy = y + height * 0.65 * (1 - progress) + (ty - sy) * factor * progress;
+  ctx.translate(dx, dy);
+
+  const cGlow = ctx.createRadialGradient(14, 24, 2, 14, 24, 48);
+  cGlow.addColorStop(0, 'rgba(117,239,201,0.48)');
+  cGlow.addColorStop(1, 'rgba(117,239,201,0)');
+  ctx.fillStyle = cGlow;
+  ctx.beginPath();
+  ctx.arc(14, 24, 48, 0, 2 * Math.PI);
+  ctx.fill();
+
+  if (p > 0.61 && p < 0.89) {
+    ctx.strokeStyle = MINT;
+    ctx.lineWidth = 5;
+    ctx.globalAlpha = (0.89 - p) / 0.28;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14 + 135 * (p - 0.61), 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.save();
+  ctx.shadowColor = MINT;
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  for (const [u, v] of [
+    [5, 50],
+    [17, 38],
+    [29, 58],
+    [40, 51],
+    [28, 32],
+    [47, 31],
+  ]) {
+    ctx.lineTo(u, v);
+  }
+  ctx.closePath();
+  ctx.lineWidth = 3.2;
+  ctx.strokeStyle = '#0c231c';
+  ctx.fillStyle = 'white';
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const seekRef = useRef<HTMLInputElement | null>(null);
   const clockRef = useRef<HTMLSpanElement | null>(null);
   const scenePillRef = useRef<HTMLSpanElement | null>(null);
+
+  const [mode, setMode] = useState<TourMode>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 'portrait' : 'landscape'
+  );
+  const modeRef = useRef<TourMode>(mode);
 
   const [playing, setPlaying] = useState(() =>
     typeof window !== 'undefined'
@@ -74,6 +143,10 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
   const lastRef = useRef(0);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
 
   useEffect(() => {
     if (!open) return;
@@ -102,24 +175,30 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
       return img;
     });
 
-    const drawFrame = (ctx: CanvasRenderingContext2D, t: number) => {
+    const drawFrame = (
+      canvas: HTMLCanvasElement,
+      ctx: CanvasRenderingContext2D,
+      t: number,
+      currentMode: TourMode
+    ) => {
+      const W = currentMode === 'portrait' ? 1080 : 1920;
+      const H = currentMode === 'portrait' ? 1920 : 1080;
+      if (canvas.width !== W || canvas.height !== H) {
+        canvas.width = W;
+        canvas.height = H;
+      }
+
       const rawIdx = SHOTS.findIndex((row) => t < row[1]);
       const index = rawIdx === -1 ? SHOTS.length - 1 : rawIdx;
       const [start, end, a, b, c, d, id, sx, sy, w, h, tx, ty] = SHOTS[index];
       const p = (t - start) / (end - start);
       const enter = ease(p * 4.5);
 
-      const bg = ctx.createLinearGradient(0, 0, 1920, 1080);
+      const bg = ctx.createLinearGradient(0, 0, W, H);
       bg.addColorStop(0, '#081b18');
       bg.addColorStop(1, '#0a4239');
       ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 1920, 1080);
-
-      const glow = ctx.createRadialGradient(1370, 500, 10, 1370, 500, 840);
-      glow.addColorStop(0, '#25c18b55');
-      glow.addColorStop(1, '#25c18b00');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, 1920, 1080);
+      ctx.fillRect(0, 0, W, H);
 
       const drawText = (
         str: string,
@@ -127,110 +206,140 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
         y: number,
         size: number,
         color: string,
-        weight = 600
+        weight = 600,
+        maxW = 670
       ) => {
         ctx.font = `${weight} ${size}px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif`;
         ctx.fillStyle = color;
-        ctx.fillText(str, x, y, 670);
+        ctx.fillText(str, x, y, maxW);
       };
 
-      ctx.drawImage(pictures[5], 90, 80, 72, 72);
-      drawText('XamFix', 182, 134, 52, 'white', 700);
-      drawText('100% Browser Processed · Clutter & Ad-Free', 90, 865, 32, MINT, 600);
+      if (currentMode === 'portrait') {
+        const glow = ctx.createRadialGradient(540, 1140, 20, 540, 1140, 740);
+        glow.addColorStop(0, '#25c18b50');
+        glow.addColorStop(1, '#25c18b00');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
 
-      ctx.save();
-      ctx.translate(0, 26 * (1 - enter));
-      drawText(a, 84, 428, 99, '#ffffff', 700);
-      drawText(b, 84, 538, 99, MINT, 700);
-      drawText(c, 90, 660, 37, '#e3f5ef', 400);
-      drawText(d, 90, 715, 37, index === 8 ? MINT : '#e3f5ef', index === 8 ? 700 : 400);
-      ctx.restore();
+        // Top Brand Row
+        ctx.drawImage(pictures[5], 72, 74, 68, 68);
+        drawText('XamFix', 158, 125, 48, 'white', 700, 400);
+        drawText('100% Offline · Ad-Free', 625, 118, 28, MINT, 600, 390);
 
-      const factor = Math.min(1030 / w, 818 / h) * (0.96 + 0.04 * enter + 0.02 * p);
-      const width = w * factor;
-      const height = h * factor;
-      const x = 1315 - width / 2 + 50 * (1 - enter);
-      const y = 540 - height / 2;
+        // Bold 2-line Headline + Subhead
+        ctx.save();
+        ctx.translate(0, 24 * (1 - enter));
+        drawText(a, 72, 295, 92, '#ffffff', 700, 936);
+        drawText(b, 72, 398, 92, MINT, 700, 936);
+        drawText(c, 74, 488, 36, '#e3f5ef', 400, 932);
+        drawText(d, 74, 540, 36, index === 8 ? MINT : '#e3f5ef', index === 8 ? 700 : 400, 932);
+        ctx.restore();
 
-      ctx.save();
-      ctx.shadowColor = '#001410a0';
-      ctx.shadowBlur = 58;
-      ctx.shadowOffsetY = 30;
-      ctx.beginPath();
-      ctx.roundRect(x - 3, y - 3, width + 6, height + 6, 24);
-      ctx.fillStyle = '#87dcc9';
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(x, y, width, height, 21);
-      ctx.clip();
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(pictures[id], sx, sy, w, h, x, y, width, height);
-
-      if (tx !== undefined && ty !== undefined) {
-        const progress = ease((p - 0.08) * 1.95);
-        const dx = x + width * 0.76 * (1 - progress) + (tx - sx) * factor * progress;
-        const dy = y + height * 0.65 * (1 - progress) + (ty - sy) * factor * progress;
-        ctx.translate(dx, dy);
-
-        const cGlow = ctx.createRadialGradient(14, 24, 2, 14, 24, 48);
-        cGlow.addColorStop(0, 'rgba(117,239,201,0.48)');
-        cGlow.addColorStop(1, 'rgba(117,239,201,0)');
-        ctx.fillStyle = cGlow;
-        ctx.beginPath();
-        ctx.arc(14, 24, 48, 0, 2 * Math.PI);
-        ctx.fill();
-
-        if (p > 0.61 && p < 0.89) {
-          ctx.strokeStyle = MINT;
-          ctx.lineWidth = 5;
-          ctx.globalAlpha = (0.89 - p) / 0.28;
-          ctx.beginPath();
-          ctx.arc(0, 0, 14 + 135 * (p - 0.61), 0, 2 * Math.PI);
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        }
+        // Large Centered Screenshot Stage
+        const factor = Math.min(936 / w, 980 / h) * (0.96 + 0.04 * enter + 0.02 * p);
+        const width = w * factor;
+        const height = h * factor;
+        const x = 540 - width / 2;
+        const y = 1135 - height / 2 + 32 * (1 - enter);
 
         ctx.save();
-        ctx.shadowColor = MINT;
-        ctx.shadowBlur = 22;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 0;
+        ctx.shadowColor = '#001410a0';
+        ctx.shadowBlur = 54;
+        ctx.shadowOffsetY = 28;
         ctx.beginPath();
-        ctx.moveTo(0, 0);
-        for (const [u, v] of [
-          [5, 50],
-          [17, 38],
-          [29, 58],
-          [40, 51],
-          [28, 32],
-          [47, 31],
-        ]) {
-          ctx.lineTo(u, v);
-        }
-        ctx.closePath();
-        ctx.lineWidth = 3.2;
-        ctx.strokeStyle = '#0c231c';
-        ctx.fillStyle = 'white';
+        ctx.roundRect(x - 3, y - 3, width + 6, height + 6, 26);
+        ctx.fillStyle = '#87dcc9';
         ctx.fill();
-        ctx.stroke();
         ctx.restore();
-      }
-      ctx.restore();
 
-      for (let j = 0; j < SHOTS.length; j++) {
-        ctx.fillStyle = '#ffffff32';
-        ctx.fillRect(90 + j * 74, 946, 66, 6);
-        ctx.fillStyle = MINT;
-        ctx.fillRect(
-          90 + j * 74,
-          946,
-          j < index ? 66 : j === index ? 66 * p : 0,
-          6
-        );
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, 23);
+        ctx.clip();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(pictures[id], sx, sy, w, h, x, y, width, height);
+
+        if (tx !== undefined && ty !== undefined) {
+          drawCursor(ctx, x, y, width, height, sx, sy, factor, tx, ty, p);
+        }
+        ctx.restore();
+
+        // Progress Bars + Footer
+        const barW = 92;
+        const gap = 12;
+        const startX = (W - (SHOTS.length * barW + (SHOTS.length - 1) * gap)) / 2;
+        for (let j = 0; j < SHOTS.length; j++) {
+          ctx.fillStyle = '#ffffff32';
+          ctx.fillRect(startX + j * (barW + gap), 1740, barW, 8);
+          ctx.fillStyle = MINT;
+          ctx.fillRect(
+            startX + j * (barW + gap),
+            1740,
+            j < index ? barW : j === index ? barW * p : 0,
+            8
+          );
+        }
+        drawText('Skip 5 websites · xamfix.pages.dev', 72, 1830, 32, '#cceee2', 600, 936);
+      } else {
+        const glow = ctx.createRadialGradient(1370, 500, 10, 1370, 500, 840);
+        glow.addColorStop(0, '#25c18b55');
+        glow.addColorStop(1, '#25c18b00');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.drawImage(pictures[5], 90, 80, 72, 72);
+        drawText('XamFix', 182, 134, 52, 'white', 700);
+        drawText('100% Browser Processed · Clutter & Ad-Free', 90, 865, 32, MINT, 600);
+
+        ctx.save();
+        ctx.translate(0, 26 * (1 - enter));
+        drawText(a, 84, 428, 99, '#ffffff', 700);
+        drawText(b, 84, 538, 99, MINT, 700);
+        drawText(c, 90, 660, 37, '#e3f5ef', 400);
+        drawText(d, 90, 715, 37, index === 8 ? MINT : '#e3f5ef', index === 8 ? 700 : 400);
+        ctx.restore();
+
+        const factor = Math.min(1030 / w, 818 / h) * (0.96 + 0.04 * enter + 0.02 * p);
+        const width = w * factor;
+        const height = h * factor;
+        const x = 1315 - width / 2 + 50 * (1 - enter);
+        const y = 540 - height / 2;
+
+        ctx.save();
+        ctx.shadowColor = '#001410a0';
+        ctx.shadowBlur = 58;
+        ctx.shadowOffsetY = 30;
+        ctx.beginPath();
+        ctx.roundRect(x - 3, y - 3, width + 6, height + 6, 24);
+        ctx.fillStyle = '#87dcc9';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, 21);
+        ctx.clip();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(pictures[id], sx, sy, w, h, x, y, width, height);
+
+        if (tx !== undefined && ty !== undefined) {
+          drawCursor(ctx, x, y, width, height, sx, sy, factor, tx, ty, p);
+        }
+        ctx.restore();
+
+        for (let j = 0; j < SHOTS.length; j++) {
+          ctx.fillStyle = '#ffffff32';
+          ctx.fillRect(90 + j * 74, 946, 66, 6);
+          ctx.fillStyle = MINT;
+          ctx.fillRect(
+            90 + j * 74,
+            946,
+            j < index ? 66 : j === index ? 66 * p : 0,
+            6
+          );
+        }
       }
 
       if (clockRef.current) {
@@ -247,7 +356,7 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
         if (cancelled) return;
         const canvas = canvasRef.current;
         const ctx = canvas?.getContext('2d');
-        if (!ctx) return;
+        if (!canvas || !ctx) return;
 
         setReady(true);
         lastRef.current = performance.now();
@@ -258,7 +367,7 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
             timeRef.current = (timeRef.current + (now - lastRef.current) / 1000) % DURATION;
           }
           lastRef.current = now;
-          drawFrame(ctx, timeRef.current);
+          drawFrame(canvas, ctx, timeRef.current, modeRef.current);
           if (seekRef.current) {
             seekRef.current.value = String(timeRef.current);
           }
@@ -311,33 +420,69 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-2 px-3.5 sm:px-4 py-2.5 border-b border-black/10 dark:border-white/10">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <XamFixLogo className="w-6 h-6 shrink-0" />
             <h2
               id="xamfix-tour-title"
               className="text-[14px] sm:text-[15px] font-semibold text-[#1d1d1f] dark:text-white truncate"
             >
-              XamFix · 35s Studio Tour
+              XamFix · 35s Tour
             </h2>
             <span
               ref={scenePillRef}
-              className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--xf-primary-soft)] text-[var(--xf-primary)] dark:text-[var(--xf-accent)] border border-[var(--xf-primary)]/20 whitespace-nowrap"
+              className="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--xf-primary-soft)] text-[var(--xf-primary)] dark:text-[var(--xf-accent)] border border-[var(--xf-primary)]/20 whitespace-nowrap"
             >
               1 / 9 · Skip 5 websites.
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close 35s Studio Tour"
-            className="w-8 h-8 rounded-full inline-flex items-center justify-center bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Orientation Switcher: Mobile 9:16 vs Desktop 16:9 */}
+            <div
+              role="group"
+              aria-label="Tour video orientation"
+              className="inline-flex items-center rounded-full p-0.5 bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10"
+            >
+              <button
+                type="button"
+                onClick={() => setMode('portrait')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer ${
+                  mode === 'portrait'
+                    ? 'bg-[var(--xf-primary)] text-[var(--xf-on-primary)]'
+                    : 'text-[#555555] dark:text-[#cccccc] hover:text-black dark:hover:text-white'
+                }`}
+                title="Mobile Portrait (9:16)"
+              >
+                <Smartphone className="w-3 h-3" />
+                <span>9:16</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('landscape')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer ${
+                  mode === 'landscape'
+                    ? 'bg-[var(--xf-primary)] text-[var(--xf-on-primary)]'
+                    : 'text-[#555555] dark:text-[#cccccc] hover:text-black dark:hover:text-white'
+                }`}
+                title="Desktop Landscape (16:9)"
+              >
+                <Monitor className="w-3 h-3" />
+                <span>16:9</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close 35s Studio Tour"
+              className="w-8 h-8 rounded-full inline-flex items-center justify-center bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* 16:9 Canvas Stage (shrinks cleanly to keep top & bottom bars visible on all viewports) */}
+        {/* Dynamic 9:16 / 16:9 Canvas Stage */}
         <div className="relative flex-1 min-h-0 flex items-center justify-center bg-[#071815] p-2 sm:p-2.5 overflow-hidden">
           {!ready && !loadError && (
             <div className="aspect-video w-full max-h-[calc(100dvh-11.5rem)] flex items-center justify-center text-[13px] text-[#a7f3d0]">
@@ -351,8 +496,8 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
           )}
           <canvas
             ref={canvasRef}
-            width={1920}
-            height={1080}
+            width={mode === 'portrait' ? 1080 : 1920}
+            height={mode === 'portrait' ? 1920 : 1080}
             aria-label="XamFix 35-second walkthrough: pick Medical, choose NEET PG, crop and clean photo, verify specs, and download."
             className={`max-h-[calc(100dvh-11.5rem)] w-auto max-w-full h-auto rounded-xl object-contain ${ready ? 'block' : 'hidden'}`}
           />
@@ -411,7 +556,7 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
             </div>
 
             <span className="text-[11px] sm:text-[12px] text-[#666666] dark:text-[#aaaaaa]">
-              35s · 60fps · 100% browser processed
+              {mode === 'portrait' ? '9:16 Mobile' : '16:9 Desktop'} · 35s · 60fps
             </span>
           </div>
         </div>
