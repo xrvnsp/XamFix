@@ -9,6 +9,7 @@ import {
   X,
   Smile,
   Building2,
+  PlayCircle,
 } from 'lucide-react';
 import {
   EXAM_CORES,
@@ -24,6 +25,7 @@ interface OnboardingPickerProps {
   onSelectExam: (coreId: ExamCoreId, examId: string) => void;
   canDismiss?: boolean;
   onDismiss?: () => void;
+  onWatchTour?: () => void;
 }
 
 const CORE_ICON_CONFIG: Record<
@@ -79,6 +81,7 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
   onSelectExam,
   canDismiss = false,
   onDismiss,
+  onWatchTour,
 }) => {
   const activeCore = selectedCoreId
     ? EXAM_CORES.find((c) => c.id === selectedCoreId) ?? null
@@ -98,10 +101,20 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
         <div className="px-6 sm:px-10 py-8 sm:py-10 border-b border-[#f0f0f0] dark:border-white/10 bg-[var(--xf-subtle)]">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="flex items-center gap-3 mb-3">
+              <div className="flex items-center flex-wrap gap-2.5 sm:gap-3 mb-3">
                 <span className="inline-flex items-center px-3 py-1 rounded-full text-[12px] font-normal bg-[var(--xf-card)] text-[var(--xf-accent)] border border-[#e0e0e0] dark:border-white/15">
                   {activeCore ? 'Step 2 of 2 · Pick Exam' : 'Step 1 of 2 · Choose Core'}
                 </span>
+                {!activeCore && onWatchTour && (
+                  <button
+                    type="button"
+                    onClick={onWatchTour}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[12px] font-semibold bg-gradient-to-r from-emerald-500 to-teal-500 text-white border border-emerald-300/50 shadow-[0_0_16px_rgba(16,185,129,0.4)] hover:brightness-110 active:scale-95 transition cursor-pointer"
+                  >
+                    <PlayCircle className="w-3.5 h-3.5" />
+                    Watch 35s Tour
+                  </button>
+                )}
                 {activeCore && (
                   <button
                     type="button"

@@ -38,6 +38,14 @@ interface CropWorkspaceProps {
   onResetTransform: () => void;
   onUploadFile: (file: File) => void;
   onLoadDemoSample: () => void;
+  processedPreviewUrl?: string | null;
+  processedSizeKB?: number | null;
+  isProcessing?: boolean;
+  onRunAiCutout?: () => void;
+  onUndoAiCutout?: () => void;
+  hasAiCutout?: boolean;
+  aiCutoutBusy?: boolean;
+  aiCutoutError?: string | null;
 }
 
 export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
@@ -51,6 +59,14 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
   onResetTransform,
   onUploadFile,
   onLoadDemoSample,
+  processedPreviewUrl = null,
+  processedSizeKB = null,
+  isProcessing = false,
+  onRunAiCutout,
+  onUndoAiCutout,
+  hasAiCutout = false,
+  aiCutoutBusy = false,
+  aiCutoutError = null,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -620,9 +636,37 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
             </div>
 
             <div className="space-y-3.5">
+              {/* Mobile/Tablet/Compact-Laptop Live Result Strip so output is visible right next to sliders */}
+              {processedPreviewUrl && (
+                <div className="xl:hidden flex items-center gap-3 p-2.5 rounded-[12px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
+                  <div className="w-16 h-16 rounded-lg bg-white border border-black/10 overflow-hidden shrink-0 flex items-center justify-center">
+                    <img
+                      src={processedPreviewUrl}
+                      alt="Live processed preview"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[12px] font-semibold text-[#1d1d1f] dark:text-white">
+                        Live Output Preview
+                      </span>
+                      {processedSizeKB !== null && (
+                        <span className="text-[11px] font-mono-num px-2 py-0.5 rounded-full bg-[var(--xf-primary-soft)] text-[var(--xf-primary)] dark:text-[var(--xf-accent)]">
+                          {isProcessing ? 'Updating…' : `${processedSizeKB.toFixed(1)} KB`}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-[#7a7a7a] dark:text-[#cccccc] mt-0.5">
+                      Updates live as you drag sliders below — no scrolling needed.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {slot.kind === 'photo' && (
-                <div className="p-3.5 rounded-[11px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10">
-                  <div className="flex items-center justify-between gap-2 mb-2">
+                <div className="p-3.5 rounded-[11px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/10 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1d1d1f] dark:text-white">
                       <Eraser className="w-3.5 h-3.5 text-[var(--xf-accent)]" />
                       Remove Wall → Pure White
@@ -654,9 +698,41 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                     className="w-full h-1.5 cursor-pointer"
                     aria-label="Remove wall background strength"
                   />
-                  <p className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc] mt-1.5">
-                    On-device cleaner turns cream or tinted walls pure #FFFFFF white.
+                  <p className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc]">
+                    Instant 0 MB cleaner for plain walls. For messy/outdoor backgrounds, use AI Cutout:
                   </p>
+
+                  {sourceImg && onRunAiCutout && (
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                      <button
+                        type="button"
+                        disabled={aiCutoutBusy}
+                        onClick={onRunAiCutout}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm hover:brightness-110 active:scale-95 disabled:opacity-60 transition cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        {aiCutoutBusy
+                          ? 'Running Offline AI…'
+                          : hasAiCutout
+                            ? 'Re-run AI Cutout'
+                            : 'AI Cutout (Messy BG)'}
+                      </button>
+
+                      {hasAiCutout && onUndoAiCutout && (
+                        <button
+                          type="button"
+                          onClick={onUndoAiCutout}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-medium bg-[var(--xf-card)] text-[#1d1d1f] dark:text-white border border-[#e0e0e0] dark:border-white/15 hover:opacity-85 active:scale-95 transition cursor-pointer"
+                        >
+                          Undo AI
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {aiCutoutError && (
+                    <p className="text-[11px] text-rose-500">{aiCutoutError}</p>
+                  )}
                 </div>
               )}
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   PenTool,
@@ -14,6 +14,7 @@ import {
   Moon,
   FileText,
   Palette,
+  PlayCircle,
 } from 'lucide-react';
 import {
   EXAM_CORES,
@@ -32,6 +33,8 @@ import { OnboardingPicker } from './components/OnboardingPicker';
 import { XamFixLogo } from './components/XamFixLogo';
 import { SuccessModal, type DownloadCelebrationInfo } from './components/SuccessModal';
 import { PdfCounsellingTool } from './components/PdfCounsellingTool';
+
+const TourModal = lazy(() => import('./components/TourModal'));
 import {
   processAndCompressImage,
   type EditSettings,
@@ -71,6 +74,7 @@ function createDefaultSettings(slot: DocumentSlotSpec): EditSettings {
 
 interface SlotSourceState {
   img: HTMLImageElement;
+  originalImg?: HTMLImageElement;
   filename: string;
 }
 
@@ -256,6 +260,59 @@ export function App() {
   const [hasCompletedSetup, setHasCompletedSetup] = useState<boolean>(!initialNav.showOnboarding);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [showTour, setShowTour] = useState<boolean>(false);
+  const [aiCutoutBusy, setAiCutoutBusy] = useState<boolean>(false);
+  const [aiCutoutError, setAiCutoutError] = useState<string | null>(null);
+
+  const handleRunAiCutout = async () => {
+    const src = sourceByKind[activeSlot.kind];
+    if (!src || aiCutoutBusy) return;
+    const baseImg = src.originalImg ?? src.img;
+    setAiCutoutBusy(true);
+    setAiCutoutError(null);
+    try {
+      const { aiCutoutToWhite } = await import('./utils/aiBgRemover');
+      const { image } = await aiCutoutToWhite(baseImg);
+      setSourceByKind((prev) => ({
+        ...prev,
+        [activeSlot.kind]: {
+          img: image,
+          originalImg: baseImg,
+          filename: src.filename,
+        },
+      }));
+    } catch (err) {
+      setAiCutoutError(
+        err instanceof Error ? err.message : 'AI Cutout failed on this device.'
+      );
+    } finally {
+      setAiCutoutBusy(false);
+    }
+  };
+
+  const handleUndoAiCutout = () => {
+    const src = sourceByKind[activeSlot.kind];
+    if (!src?.originalImg) return;
+    setAiCutoutError(null);
+    setSourceByKind((prev) => ({
+      ...prev,
+      [activeSlot.kind]: {
+        img: src.originalImg!,
+        filename: src.filename,
+      },
+    }));
+  };
+
+  const handleLogoClick = () => {
+    if (studioMode === 'photo' && showOnboarding && onboardingCore === null) {
+      setShowTour(true);
+      return;
+    }
+    setStudioMode('photo');
+    setOnboardingCore(null);
+    setShowOnboarding(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const selectedExam = useMemo(
     () => MEDICAL_EXAMS.find((e) => e.id === selectedExamId) ?? MEDICAL_EXAMS[0],
@@ -660,10 +717,21 @@ export function App() {
       >
         <div className="max-w-[1440px] w-full mx-auto flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <XamFixLogo className="w-6 h-6" />
-            <span className="font-semibold text-[14px] tracking-tight text-white whitespace-nowrap">
-              XamFix
-            </span>
+            <button
+              type="button"
+              onClick={handleLogoClick}
+              title={
+                studioMode === 'photo' && showOnboarding && onboardingCore === null
+                  ? 'Watch 35s Studio Tour'
+                  : 'Back to Track Selector (Home)'
+              }
+              className="inline-flex items-center gap-2.5 rounded-lg py-0.5 pr-1 hover:opacity-85 active:scale-[0.98] transition cursor-pointer shrink-0"
+            >
+              <XamFixLogo className="w-6 h-6" />
+              <span className="font-semibold text-[14px] tracking-tight text-white whitespace-nowrap">
+                XamFix
+              </span>
+            </button>
             <span className="hidden md:inline text-[#cccccc] truncate">
               Skip 5 websites. One studio for every exam upload.
             </span>
@@ -758,6 +826,17 @@ export function App() {
             </button>
             <button
               type="button"
+              onClick={() => setShowTour(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] sm:text-[13px] font-semibold bg-gradient-to-r from-emerald-500 to-teal-500 text-white border border-emerald-300/50 shadow-[0_0_16px_rgba(16,185,129,0.42)] hover:brightness-110 active:scale-95 transition cursor-pointer shrink-0"
+              title="Watch 35s walkthrough"
+            >
+              <PlayCircle className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">35s Tour</span>
+              <span className="sm:hidden">Tour</span>
+            </button>
+
+            <button
+              type="button"
               role="tab"
               aria-selected={studioMode === 'pdf'}
               onClick={() => setStudioMode('pdf')}
@@ -796,6 +875,7 @@ export function App() {
             onSelectExam={(coreId, examId) => handleSelectExam(examId, coreId)}
             canDismiss={hasCompletedSetup}
             onDismiss={() => setShowOnboarding(false)}
+            onWatchTour={() => setShowTour(true)}
           />
         ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -945,10 +1025,18 @@ export function App() {
                   }
                   onUploadFile={loadFileIntoActiveKind}
                   onLoadDemoSample={handleLoadDemoSample}
+                  processedPreviewUrl={activeResult?.previewUrl ?? null}
+                  processedSizeKB={activeResult?.sizeKB ?? null}
+                  isProcessing={isProcessing}
+                  onRunAiCutout={handleRunAiCutout}
+                  onUndoAiCutout={handleUndoAiCutout}
+                  hasAiCutout={Boolean(currentSource?.originalImg)}
+                  aiCutoutBusy={aiCutoutBusy}
+                  aiCutoutError={aiCutoutError}
                 />
               </div>
 
-              <div className="xl:col-span-5">
+              <div className="xl:col-span-5 xl:sticky xl:top-[68px]">
                 <OutputPanel
                   examName={selectedExam.name}
                   slot={activeSlot}
@@ -1003,6 +1091,9 @@ export function App() {
       </footer>
 
       <SuccessModal info={celebration} onClose={() => setCelebration(null)} />
+      <Suspense fallback={null}>
+        {showTour && <TourModal open={showTour} onClose={() => setShowTour(false)} />}
+      </Suspense>
     </div>
   );
 }
