@@ -1,5 +1,5 @@
 const FIRESTORE_BASE =
-  'https://firestore.googleapis.com/v1/projects/myportfolio-814e2/databases/(default)/documents';
+  'https://firestore.googleapis.com/v1/projects/xamfix-analytics/databases/(default)/documents';
 
 export type XamFixEventType =
   | 'page_view'

@@ -458,9 +458,8 @@
   </div>
 
   <script>
-    const PROJECT_ID = 'myportfolio-814e2';
+    const PROJECT_ID = 'xamfix-analytics';
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
-    const FIREBASE_API_KEY = 'AIzaSyASUyq4jd6utNMHte8aNF_-UWouVeAUT_w';
 
     const PRESET_LINKS = [
       { name: 'NEET PG (NBEMS)', cat: 'Medical PG', url: 'https://xamfix.pages.dev/?exam=neet-pg' },
@@ -513,16 +512,13 @@
       btn.textContent = 'Verifying…';
       err.style.display = 'none';
       try {
-        const res = await fetch(
-          `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password, returnSecureToken: true }),
-          }
-        );
+        const res = await fetch('/api/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
         const data = await res.json();
-        if (!res.ok) throw new Error(data?.error?.message || 'Invalid credentials');
+        if (!res.ok) throw new Error(data?.error || 'Invalid credentials');
         sessionStorage.setItem('xamfix_admin_auth', 'true');
         unlockDashboard();
       } catch (ex) {
