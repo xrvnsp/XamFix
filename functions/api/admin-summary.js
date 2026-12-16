@@ -140,32 +140,11 @@ export async function onRequestPost(context) {
       }
     }
 
-    // Fallback to standalone Workers AI endpoint if Pages AI binding is unset
-    const controller = new AbortController();
-    const tid = setTimeout(() => controller.abort(), 8000);
-    try {
-      const workerRes = await fetch('https://xrvn-ai-brain.srvnmmw.workers.dev', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'admin_summary', digest }),
-        signal: controller.signal,
-      });
-      clearTimeout(tid);
-      if (workerRes.ok) {
-        const wData = await workerRes.json();
-        if (wData?.summary) {
-          return new Response(JSON.stringify(wData), { status: 200, headers });
-        }
-      }
-    } catch {
-      clearTimeout(tid);
-    }
-
     return new Response(
       JSON.stringify({
         summary: buildDeterministicSummary(digest),
-        source: 'Deterministic Edge Summary',
-        model: 'fallback',
+        source: 'XamFix Edge Summary',
+        model: 'xamfix-edge',
       }),
       { status: 200, headers }
     );
