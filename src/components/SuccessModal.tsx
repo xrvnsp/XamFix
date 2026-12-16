@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, X, Sparkles, Share2, Check, MessageCircle } from 'lucide-react';
+import { trackXamFixEvent } from '../utils/xamfixTelemetry';
 
 export interface DownloadCelebrationInfo {
   examName: string;
@@ -148,6 +149,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({ info, onClose }) => 
   const richShareText = `🩺 Formatted my ${displayExam} upload on XamFix in seconds — exact portal px & KB, zero ads, 100% offline in-browser.\n\nSkip 5 websites. Open ${displayExam} template:\n${templateUrl}`;
 
   const handleShareTemplate = async () => {
+    trackXamFixEvent('share_template', { examName: displayExam });
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
@@ -295,6 +297,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({ info, onClose }) => 
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackXamFixEvent('share_template', { examName: displayExam, mode: 'whatsapp' })}
                 className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full text-[13px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 transition"
               >
                 <MessageCircle className="w-3.5 h-3.5" />

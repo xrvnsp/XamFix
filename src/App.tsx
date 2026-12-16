@@ -42,6 +42,7 @@ import {
 } from './utils/imageProcessor';
 import { generateDemoImage } from './utils/demoSamples';
 import { createZipBlob } from './utils/zipBuilder';
+import { trackXamFixEvent, startXamFixSessionHeartbeat } from './utils/xamfixTelemetry';
 
 function getTodayFormatted(): string {
   const now = new Date();
@@ -263,6 +264,7 @@ export function App() {
   const [showTour, setShowTour] = useState<boolean>(false);
   const [aiCutoutBusy, setAiCutoutBusy] = useState<boolean>(false);
   const [aiCutoutError, setAiCutoutError] = useState<string | null>(null);
+  const hasLoggedPageView = useRef(false);
 
   const handleRunAiCutout = async () => {
     const src = sourceByKind[activeSlot.kind];
@@ -281,6 +283,12 @@ export function App() {
           filename: src.filename,
         },
       }));
+      trackXamFixEvent('ai_cutout', {
+        examId: selectedExam.id,
+        examName: selectedExam.name,
+        coreId: selectedCoreId,
+        slotKind: activeSlot.kind,
+      });
     } catch (err) {
       setAiCutoutError(
         err instanceof Error ? err.message : 'AI Cutout failed on this device.'
@@ -322,6 +330,24 @@ export function App() {
     () => selectedExam.slots.find((s) => s.id === selectedSlotId) ?? selectedExam.slots[0],
     [selectedExam, selectedSlotId]
   );
+
+  useEffect(() => {
+    if (hasLoggedPageView.current) return;
+    hasLoggedPageView.current = true;
+    trackXamFixEvent('page_view', {
+      examId: selectedExam.id,
+      examName: selectedExam.name,
+      coreId: selectedCoreId,
+      mode: studioMode,
+    });
+  }, [selectedExam.id, selectedExam.name, selectedCoreId, studioMode]);
+
+  useEffect(() => {
+    return startXamFixSessionHeartbeat(() => ({
+      examName: studioMode === 'pdf' ? 'Counselling PDF' : selectedExam.name,
+      mode: studioMode,
+    }));
+  }, [selectedExam.name, studioMode]);
 
   // Store uploaded image & edit settings per kind ('photo' | 'signature' | 'thumb') or slot key
   // Storing by `${exam.id}:${slot.id}` for settings and by `slot.kind` for source images
@@ -405,6 +431,13 @@ export function App() {
     setShowOnboarding(false);
     setHasCompletedSetup(true);
     persistSelection(nextCore, examId);
+    if (exam) {
+      trackXamFixEvent('exam_select', {
+        examId: exam.id,
+        examName: exam.name,
+        coreId: nextCore,
+      });
+    }
 
     if (exam) {
       // Try keeping same slot kind/id if available
@@ -608,6 +641,12 @@ export function App() {
     if (!activeResult) return;
     const filename = `${activeSlot.defaultFilename}.jpg`;
     triggerDownload(activeResult.blob, filename);
+    trackXamFixEvent('download_single', {
+      examId: selectedExam.id,
+      examName: selectedExam.name,
+      coreId: selectedCoreId,
+      slotKind: activeSlot.kind,
+    });
     setCelebration({
       examName: selectedExam.name,
       fileName: filename,
@@ -679,6 +718,11 @@ export function App() {
     const safeExamName = selectedExam.name.replace(/[^a-z0-9]+/gi, '_');
     const zipFilename = `${safeExamName}_Exam_Kit.zip`;
     triggerDownload(zipBlob, zipFilename);
+    trackXamFixEvent('download_kit_zip', {
+      examId: selectedExam.id,
+      examName: selectedExam.name,
+      coreId: selectedCoreId,
+    });
     const totalKB = currentExamKitItems.reduce((sum, i) => sum + i.sizeKB, 0);
     setCelebration({
       examName: selectedExam.name,
@@ -821,7 +865,13 @@ export function App() {
             </button>
             <button
               type="button"
-              onClick={() => setShowTour(true)}
+              onClick={() => {
+                setShowTour(true);
+                trackXamFixEvent('tour_open', {
+                  examId: selectedExam.id,
+                  examName: selectedExam.name,
+                });
+              }}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] sm:text-[13px] font-semibold bg-gradient-to-r from-emerald-500 to-teal-500 text-white border border-emerald-300/50 shadow-[0_0_16px_rgba(16,185,129,0.42)] hover:brightness-110 active:scale-95 transition cursor-pointer shrink-0"
               title="Watch 35s walkthrough"
             >
@@ -853,15 +903,20 @@ export function App() {
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {studioMode === 'pdf' ? (
           <PdfCounsellingTool
-            onDownloaded={(filename, detailLine) =>
+            onDownloaded={(filename, detailLine) => {
+              trackXamFixEvent('pdf_download', {
+                examId: 'counselling-pdf',
+                examName: 'Counselling PDF',
+                mode: 'pdf',
+              });
               setCelebration({
                 examName: 'Counselling',
                 fileName: filename,
                 detailLine,
                 isKit: false,
                 shareUrl: 'https://xamfix.pages.dev/?mode=pdf',
-              })
-            }
+              });
+            }}
           />
         ) : showOnboarding ? (
           <OnboardingPicker

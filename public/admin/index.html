@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XamFix Admin HQ | Real-Time Studio Telemetry</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050a09;
+      --panel: rgba(12, 22, 20, 0.78);
+      --panel-solid: #0c1715;
+      --border: rgba(117, 239, 201, 0.14);
+      --border-strong: rgba(117, 239, 201, 0.32);
+      --text: #eef7f4;
+      --muted: #8aa59d;
+      --emerald: #10b981;
+      --mint: #75efc9;
+      --cyan: #22d3ee;
+      --purple: #a78bfa;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(900px 520px at 10% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
+        radial-gradient(760px 520px at 95% 0%, rgba(34, 211, 238, 0.10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font-family: inherit; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Auth Modal */
+    .auth-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: rgba(3, 8, 7, 0.88);
+      backdrop-filter: blur(18px);
+    }
+    .auth-card {
+      width: 100%; max-width: 420px;
+      background: var(--panel-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 32px 28px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(16, 185, 129, 0.12);
+    }
+    .auth-logo {
+      width: 52px; height: 52px; border-radius: 14px;
+      margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #059669, #0d9488);
+      font-size: 1.35rem; font-weight: 700; color: #fff;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    }
+    .auth-title { text-align: center; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    .auth-desc { text-align: center; font-size: 0.85rem; color: var(--muted); margin: 4px 0 20px; }
+    .auth-modes {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: rgba(255,255,255,0.04); padding: 4px; border-radius: 12px; margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .auth-mode-btn {
+      padding: 8px 10px; border: 0; border-radius: 9px; background: transparent;
+      color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .auth-mode-btn.active {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #fff;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 6px; font-weight: 600;
+    }
+    .form-group input {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.95rem; outline: none;
+    }
+    .form-group input:focus { border-color: var(--mint); box-shadow: 0 0 0 3px rgba(117, 239, 201, 0.14); }
+    .btn-action {
+      width: 100%; padding: 12px 18px; border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: #04120e; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .btn-action:hover { filter: brightness(1.08); }
+    .btn-action:active { transform: scale(0.98); }
+    .auth-error {
+      display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(251, 113, 133, 0.12); border: 1px solid rgba(251, 113, 133, 0.35);
+      color: var(--rose); font-size: 0.82rem; text-align: center;
+    }
+    .auth-footer {
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+      text-align: center; font-size: 0.75rem; color: var(--muted);
+    }
+
+    /* Main Layout */
+    .container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 60px; }
+    .admin-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 16px 20px; border-radius: 18px;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(16px); margin-bottom: 18px;
+    }
+    .brand-box { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #059669, #0d9488);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1rem; color: #fff;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+    }
+    .brand-title h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; }
+    .brand-title p { font-size: 0.78rem; color: var(--muted); }
+    .header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 0.78rem; color: var(--mint); letter-spacing: 0.04em;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--emerald);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .btn-portal, .btn-logout, .btn-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px; text-decoration: none;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.15s;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text);
+    }
+    .btn-portal:hover, .btn-chip:hover { border-color: var(--mint); color: var(--mint); }
+    .btn-logout:hover { border-color: var(--rose); color: var(--rose); }
+
+    /* Nav Tabs */
+    .admin-nav {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+    }
+    .nav-tab {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 12px;
+      background: var(--panel); border: 1px solid var(--border);
+      color: var(--muted); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.15s;
+    }
+    .nav-tab:hover { color: var(--text); border-color: var(--border-strong); }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(34,211,238,0.12));
+      border-color: var(--mint); color: #fff;
+    }
+
+    /* AI Executive Summary Card */
+    .ai-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(13, 148, 136, 0.08));
+      border: 1px solid var(--border-strong);
+      border-radius: 18px; padding: 18px 20px; margin-bottom: 18px;
+    }
+    .ai-banner-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 8px;
+    }
+    .ai-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--mint);
+    }
+    .ai-controls { display: flex; align-items: center; gap: 8px; }
+    .ai-controls select {
+      background: rgba(5, 10, 9, 0.7); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 5px 10px; font-size: 0.78rem;
+    }
+    .ai-text { font-size: 0.94rem; color: #e6f7f1; line-height: 1.55; }
+    .ai-meta { margin-top: 8px; font-size: 0.72rem; color: var(--muted); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; backdrop-filter: blur(12px);
+    }
+    .kpi-card.emerald { border-color: rgba(16, 185, 129, 0.38); }
+    .kpi-card.cyan { border-color: rgba(34, 211, 238, 0.35); }
+    .kpi-card.purple { border-color: rgba(167, 139, 250, 0.35); }
+    .kpi-card.amber { border-color: rgba(251, 191, 36, 0.35); }
+    .kpi-label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.76rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem; font-weight: 700; margin: 6px 0 2px; color: #fff;
+    }
+    .kpi-subtext { font-size: 0.76rem; color: var(--muted); }
+
+    /* Charts & Panels */
+    .panels-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px 20px; backdrop-filter: blur(12px);
+    }
+    .panel-title {
+      font-size: 0.92rem; font-weight: 700; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .bar-list { display: flex; flex-direction: column; gap: 10px; }
+    .bar-row { display: flex; flex-direction: column; gap: 4px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.82rem; }
+    .bar-track {
+      height: 8px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--mint));
+      transition: width 0.35s ease;
+    }
+    .bar-fill.cyan { background: linear-gradient(90deg, #0891b2, var(--cyan)); }
+    .bar-fill.purple { background: linear-gradient(90deg, #7c3aed, var(--purple)); }
+
+    /* Audit Table */
+    .table-toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      margin-bottom: 12px;
+    }
+    .search-input {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 0.84rem;
+      min-width: 240px; outline: none;
+    }
+    .search-input:focus { border-color: var(--mint); }
+    .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    thead th {
+      text-align: left; padding: 11px 14px; background: rgba(255,255,255,0.04);
+      color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td { padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    tbody tr:hover td { background: rgba(117, 239, 201, 0.04); }
+    .pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 600;
+      background: rgba(16, 185, 129, 0.16); color: var(--mint);
+    }
+    .pill.cyan { background: rgba(34, 211, 238, 0.16); color: var(--cyan); }
+    .pill.amber { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+    .pill.purple { background: rgba(167, 139, 250, 0.16); color: var(--purple); }
+    .empty-state { text-align: center; padding: 28px; color: var(--muted); font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Auth Gate -->
+  <div id="auth-modal" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-logo">XF</div>
+      <h2 class="auth-title">XamFix Admin HQ</h2>
+      <p class="auth-desc">Real-Time Exam Studio Telemetry &amp; AI Digest</p>
+
+      <div class="auth-modes">
+        <button id="mode-pin-btn" type="button" class="auth-mode-btn active" onclick="setAuthMode('pin')">🔑 Quick Passcode</button>
+        <button id="mode-email-btn" type="button" class="auth-mode-btn" onclick="setAuthMode('email')">📧 Firebase Login</button>
+      </div>
+
+      <form id="form-pin" onsubmit="handlePinLogin(event)">
+        <div class="form-group">
+          <label for="admin-pin">Admin Passcode</label>
+          <input type="password" id="admin-pin" placeholder="••••••••" style="text-align:center;font-size:1.15rem;letter-spacing:0.25em;" required autofocus />
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--muted);margin-bottom:18px;cursor:pointer;">
+          <input type="checkbox" id="remember-me" checked /> Remember this device
+        </label>
+        <button type="submit" class="btn-action">Unlock XamFix HQ →</button>
+      </form>
+
+      <form id="form-email" style="display:none;" onsubmit="handleFirebaseLogin(event)">
+        <div class="form-group">
+          <label for="admin-email">Admin Email</label>
+          <input type="email" id="admin-email" placeholder="admin@xamfix.pages.dev" required />
+        </div>
+        <div class="form-group">
+          <label for="admin-password">Password</label>
+          <input type="password" id="admin-password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" id="btn-firebase-login" class="btn-action">Sign In with Firebase →</button>
+      </form>
+
+      <p id="auth-error-msg" class="auth-error"></p>
+      <div class="auth-footer">⚡ Protected by Firebase Telemetry &amp; Cloudflare Workers AI</div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div id="admin-app" class="container" style="display:none;">
+    <header class="admin-header">
+      <div class="brand-box">
+        <div class="brand-logo">XF_</div>
+        <div class="brand-title">
+          <h1>XAMFIX<span style="color:var(--mint);">_</span>HQ</h1>
+          <p>Privacy-First Real-Time Exam Studio Telemetry</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <div class="live-badge">
+          <span class="pulse-dot"></span>
+          <span><strong id="kpi-live-count">0</strong> LIVE ONLINE</span>
+        </div>
+        <button type="button" class="btn-chip" onclick="loadTelemetry(true)">↻ Refresh</button>
+        <a href="/" class="btn-portal" target="_blank" rel="noopener">Live Studio ↗</a>
+        <button type="button" class="btn-logout" onclick="handleLogout()">Log Out</button>
+      </div>
+    </header>
+
+    <nav class="admin-nav">
+      <button type="button" class="nav-tab active" data-tab="analytics" onclick="switchTab('analytics')">📊 Real-Time Analytics</button>
+      <button type="button" class="nav-tab" data-tab="logs" onclick="switchTab('logs')">🧾 Live Sessions &amp; Audit Log</button>
+      <button type="button" class="nav-tab" data-tab="presets" onclick="switchTab('presets')">🩺 Exam Share Links</button>
+    </nav>
+
+    <!-- Tab 1: Real-Time Analytics -->
+    <section id="tab-analytics">
+      <div class="ai-banner">
+        <div class="ai-banner-head">
+          <span class="ai-badge">✨ Cloudflare Workers AI Executive Summary</span>
+          <div class="ai-controls">
+            <select id="window-select" onchange="loadTelemetry(true)">
+              <option value="24h">Last 24 Hours</option>
+              <option value="7d" selected>Last 7 Days</option>
+              <option value="all">All Time</option>
+            </select>
+            <button type="button" class="btn-chip" onclick="generateAiSummary(true)">↻ Summarize</button>
+          </div>
+        </div>
+        <p id="ai-summary-text" class="ai-text">Loading XamFix activity digest…</p>
+        <p id="ai-summary-meta" class="ai-meta"></p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card emerald">
+          <div class="kpi-label">Active Medicos <span class="pulse-dot"></span></div>
+          <div class="kpi-value" id="val-active">0</div>
+          <div class="kpi-subtext">Active in last 2 minutes</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Studio Visits <span>👁️</span></div>
+          <div class="kpi-value" id="val-visits">0</div>
+          <div class="kpi-subtext" id="sub-sessions">0 unique sessions</div>
+        </div>
+        <div class="kpi-card cyan">
+          <div class="kpi-label">Image &amp; Kit Downloads <span>📦</span></div>
+          <div class="kpi-value" id="val-downloads">0</div>
+          <div class="kpi-subtext" id="sub-kits">0 Exam Kit ZIPs</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label">Counselling PDFs <span>📄</span></div>
+          <div class="kpi-value" id="val-pdfs">0</div>
+          <div class="kpi-subtext">Compressed in-browser</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Offline AI Cutouts <span>✨</span></div>
+          <div class="kpi-value" id="val-ai">0</div>
+          <div class="kpi-subtext">MediaPipe local runs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Shares &amp; Tours <span>🚀</span></div>
+          <div class="kpi-value" id="val-shares">0</div>
+          <div class="kpi-subtext" id="sub-tours">0 tour opens</div>
+        </div>
+      </div>
+
+      <div class="panels-grid">
+        <div class="panel">
+          <div class="panel-title"><span>🩺 Top Exams Selected &amp; Downloaded</span></div>
+          <div id="chart-exams" class="bar-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>📣 Traffic Sources (TG / WA / IG / Reddit)</span></div>
+          <div id="chart-sources" class="bar-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>📱 Devices &amp; In-App Browsers</span></div>
+          <div id="chart-devices" class="bar-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Live Audit Log -->
+    <section id="tab-logs" style="display:none;">
+      <div class="panel">
+        <div class="table-toolbar">
+          <div class="panel-title" style="margin:0;">🧾 Recent XamFix Events (Zero PII / Zero Images)</div>
+          <input id="log-search" type="search" class="search-input" placeholder="Filter by exam, source, event, device…" oninput="renderLogs()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Event</th>
+                <th>Exam / Mode</th>
+                <th>Source</th>
+                <th>Device · Browser</th>
+                <th>Session</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Direct Exam Share Links -->
+    <section id="tab-presets" style="display:none;">
+      <div class="panel">
+        <div class="table-toolbar">
+          <div class="panel-title" style="margin:0;">🩺 Quick Direct Links for Telegram / WhatsApp / Reels</div>
+          <span style="font-size:0.78rem;color:var(--muted);">Click Copy to grab a zero-onboarding deep link</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Exam / Tool</th>
+                <th>Category</th>
+                <th>Direct URL</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="presets-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PROJECT_ID = 'myportfolio-814e2';
+    const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+    const FIREBASE_API_KEY = 'AIzaSyASUyq4jd6utNMHte8aNF_-UWouVeAUT_w';
+
+    const PRESET_LINKS = [
+      { name: 'NEET PG (NBEMS)', cat: 'Medical PG', url: 'https://xamfix.pages.dev/?exam=neet-pg' },
+      { name: 'INI-CET (AIIMS)', cat: 'Medical PG', url: 'https://xamfix.pages.dev/?exam=ini-cet' },
+      { name: 'NEET MDS (NBEMS)', cat: 'Dental PG', url: 'https://xamfix.pages.dev/?exam=neet-mds' },
+      { name: 'INI-CET MDS (AIIMS)', cat: 'Dental PG', url: 'https://xamfix.pages.dev/?exam=ini-cet-mds' },
+      { name: 'NEET UG (NTA)', cat: 'UG Medical / Dental', url: 'https://xamfix.pages.dev/?exam=neet-ug' },
+      { name: 'FMGE (NBEMS)', cat: 'Screening', url: 'https://xamfix.pages.dev/?exam=fmge' },
+      { name: 'AIIMS NORCET', cat: 'Nursing', url: 'https://xamfix.pages.dev/?exam=aiims-norcet' },
+      { name: 'Counselling PDF Compressor', cat: 'MCC / State Counselling', url: 'https://xamfix.pages.dev/?mode=pdf' },
+    ];
+
+    let allEvents = [];
+    let allSessions = [];
+    let lastDigest = null;
+    let pollTimer = null;
+
+    function setAuthMode(mode) {
+      document.getElementById('mode-pin-btn').classList.toggle('active', mode === 'pin');
+      document.getElementById('mode-email-btn').classList.toggle('active', mode === 'email');
+      document.getElementById('form-pin').style.display = mode === 'pin' ? 'block' : 'none';
+      document.getElementById('form-email').style.display = mode === 'email' ? 'block' : 'none';
+      document.getElementById('auth-error-msg').style.display = 'none';
+    }
+
+    function handlePinLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin').value.trim();
+      const remember = document.getElementById('remember-me').checked;
+      const err = document.getElementById('auth-error-msg');
+      if (pin === '2026' || pin === 'admin' || pin === 'saravana') {
+        if (remember) localStorage.setItem('xamfix_admin_auth', 'true');
+        else sessionStorage.setItem('xamfix_admin_auth', 'true');
+        err.style.display = 'none';
+        unlockDashboard();
+      } else {
+        err.textContent = '❌ Incorrect passcode. Please try again.';
+        err.style.display = 'block';
+        document.getElementById('admin-pin').value = '';
+      }
+    }
+
+    async function handleFirebaseLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      const btn = document.getElementById('btn-firebase-login');
+      const err = document.getElementById('auth-error-msg');
+      btn.disabled = true;
+      btn.textContent = 'Verifying…';
+      err.style.display = 'none';
+      try {
+        const res = await fetch(
+          `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, returnSecureToken: true }),
+          }
+        );
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || 'Invalid credentials');
+        sessionStorage.setItem('xamfix_admin_auth', 'true');
+        unlockDashboard();
+      } catch (ex) {
+        err.textContent = `❌ ${ex.message}`;
+        err.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In with Firebase →';
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('xamfix_admin_auth');
+      sessionStorage.removeItem('xamfix_admin_auth');
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById('admin-app').style.display = 'none';
+      document.getElementById('auth-modal').style.display = 'flex';
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.getElementById('tab-analytics').style.display = tab === 'analytics' ? 'block' : 'none';
+      document.getElementById('tab-logs').style.display = tab === 'logs' ? 'block' : 'none';
+      document.getElementById('tab-presets').style.display = tab === 'presets' ? 'block' : 'none';
+    }
+
+    function readField(fields, key) {
+      const f = fields?.[key];
+      if (!f) return '';
+      return f.stringValue ?? f.integerValue ?? f.timestampValue ?? '';
+    }
+
+    function getWindowCutoffMs(win) {
+      const now = Date.now();
+      if (win === '24h') return now - 24 * 3600 * 1000;
+      if (win === '7d') return now - 7 * 24 * 3600 * 1000;
+      return 0;
+    }
+
+    function countBy(items, keyFn) {
+      const map = new Map();
+      for (const item of items) {
+        const k = keyFn(item) || 'Unknown';
+        map.set(k, (map.get(k) || 0) + 1);
+      }
+      return Array.from(map.entries())
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count);
+    }
+
+    function renderBarList(elId, rows, colorClass = '') {
+      const el = document.getElementById(elId);
+      if (!rows.length) {
+        el.innerHTML = '<div class="empty-state">No data in this window yet.</div>';
+        return;
+      }
+      const max = Math.max(1, rows[0].count);
+      el.innerHTML = rows
+        .slice(0, 7)
+        .map(
+          (r) => `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span>${escapeHtml(r.name)}</span>
+              <span class="mono" style="color:var(--mint);">${r.count}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${colorClass}" style="width:${Math.max(6, Math.round((r.count / max) * 100))}%"></div>
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderLogs() {
+      const q = (document.getElementById('log-search').value || '').toLowerCase().trim();
+      const filtered = allEvents.filter((ev) => {
+        if (!q) return true;
+        return `${ev.eventType} ${ev.examName} ${ev.source} ${ev.device} ${ev.browser} ${ev.sessionId}`.toLowerCase().includes(q);
+      });
+      const tbody = document.getElementById('logs-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No matching XamFix events yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered
+        .slice(0, 120)
+        .map((ev) => {
+          const t = ev.ts ? new Date(ev.ts).toLocaleString() : '—';
+          const pillCls =
+            ev.eventType.includes('download') || ev.eventType === 'pdf_download'
+              ? ''
+              : ev.eventType === 'ai_cutout'
+                ? 'amber'
+                : ev.eventType === 'share_template'
+                  ? 'purple'
+                  : 'cyan';
+          return `
+            <tr>
+              <td class="mono" style="color:var(--muted);white-space:nowrap;">${escapeHtml(t)}</td>
+              <td><span class="pill ${pillCls}">${escapeHtml(ev.eventType)}</span></td>
+              <td>${escapeHtml(ev.examName || ev.mode || '—')}</td>
+              <td>${escapeHtml(ev.source || 'Direct')}</td>
+              <td>${escapeHtml(ev.device || '—')} · ${escapeHtml(ev.browser || '—')}</td>
+              <td class="mono" style="color:var(--muted);">${escapeHtml((ev.sessionId || '').slice(0, 12))}</td>
+            </tr>`;
+        })
+        .join('');
+    }
+
+    function renderPresetsTable() {
+      const tbody = document.getElementById('presets-tbody');
+      tbody.innerHTML = PRESET_LINKS.map(
+        (p, idx) => `
+        <tr>
+          <td style="font-weight:600;">${escapeHtml(p.name)}</td>
+          <td><span class="pill cyan">${escapeHtml(p.cat)}</span></td>
+          <td class="mono" style="color:var(--mint);">${escapeHtml(p.url)}</td>
+          <td><button type="button" class="btn-chip" onclick="copyPreset(${idx}, this)">Copy Link</button></td>
+        </tr>`
+      ).join('');
+    }
+
+    async function copyPreset(idx, btn) {
+      const url = PRESET_LINKS[idx]?.url;
+      if (!url) return;
+      try {
+        await navigator.clipboard.writeText(url);
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copied';
+        setTimeout(() => (btn.textContent = orig), 1500);
+      } catch {
+        // ignore
+      }
+    }
+
+    async function loadTelemetry(triggerSummary = false) {
+      try {
+        const [evRes, sesRes] = await Promise.all([
+          fetch(`${FIRESTORE_BASE}/analytics_events?pageSize=300`),
+          fetch(`${FIRESTORE_BASE}/active_sessions?pageSize=100`),
+        ]);
+        const evJson = await evRes.json();
+        const sesJson = await sesRes.json();
+
+        const rawEvents = (evJson.documents || []).map((d) => {
+          const f = d.fields || {};
+          const tsStr = readField(f, 'timestamp') || d.createTime;
+          return {
+            site: readField(f, 'site'),
+            eventType: readField(f, 'eventType'),
+            sessionId: readField(f, 'sessionId'),
+            device: readField(f, 'device'),
+            browser: readField(f, 'browser'),
+            source: readField(f, 'source'),
+            examName: readField(f, 'examName'),
+            examId: readField(f, 'examId'),
+            mode: readField(f, 'mode'),
+            ts: tsStr ? new Date(tsStr).getTime() : 0,
+          };
+        });
+
+        allEvents = rawEvents
+          .filter((e) => e.site === 'xamfix')
+          .sort((a, b) => b.ts - a.ts);
+
+        const now = Date.now();
+        allSessions = (sesJson.documents || [])
+          .map((d) => {
+            const f = d.fields || {};
+            const ls = readField(f, 'lastSeen') || d.updateTime;
+            return {
+              site: readField(f, 'site'),
+              lastSeen: ls ? new Date(ls).getTime() : 0,
+            };
+          })
+          .filter((s) => s.site === 'xamfix' && now - s.lastSeen < 120000);
+
+        const win = document.getElementById('window-select').value;
+        const cutoff = getWindowCutoffMs(win);
+        const winEvents = allEvents.filter((e) => e.ts >= cutoff);
+
+        const activeCount = allSessions.length;
+        const visits = winEvents.filter((e) => e.eventType === 'page_view').length;
+        const uniqueSessions = new Set(winEvents.map((e) => e.sessionId).filter(Boolean)).size;
+        const singleDl = winEvents.filter((e) => e.eventType === 'download_single').length;
+        const kitZips = winEvents.filter((e) => e.eventType === 'download_kit_zip').length;
+        const pdfs = winEvents.filter((e) => e.eventType === 'pdf_download').length;
+        const aiCutouts = winEvents.filter((e) => e.eventType === 'ai_cutout').length;
+        const shares = winEvents.filter((e) => e.eventType === 'share_template').length;
+        const tours = winEvents.filter((e) => e.eventType === 'tour_open').length;
+
+        document.getElementById('kpi-live-count').textContent = activeCount;
+        document.getElementById('val-active').textContent = activeCount;
+        document.getElementById('val-visits').textContent = visits;
+        document.getElementById('sub-sessions').textContent = `${uniqueSessions} unique session${uniqueSessions === 1 ? '' : 's'}`;
+        document.getElementById('val-downloads').textContent = singleDl + kitZips;
+        document.getElementById('sub-kits').textContent = `${kitZips} Exam Kit ZIP${kitZips === 1 ? '' : 's'}`;
+        document.getElementById('val-pdfs').textContent = pdfs;
+        document.getElementById('val-ai').textContent = aiCutouts;
+        document.getElementById('val-shares').textContent = shares + tours;
+        document.getElementById('sub-tours').textContent = `${tours} tour open${tours === 1 ? '' : 's'}`;
+
+        const topExams = countBy(
+          winEvents.filter((e) => e.examName),
+          (e) => e.examName
+        );
+        const topSources = countBy(winEvents, (e) => e.source || 'Direct');
+        const topDevices = countBy(winEvents, (e) => `${e.device || 'Unknown'} · ${e.browser || 'Browser'}`);
+
+        renderBarList('chart-exams', topExams);
+        renderBarList('chart-sources', topSources, 'cyan');
+        renderBarList('chart-devices', topDevices, 'purple');
+        renderLogs();
+
+        const windowLabel =
+          win === '24h' ? 'In the last 24 hours' : win === '7d' ? 'In the last 7 days' : 'Across all recorded time';
+        lastDigest = {
+          windowLabel,
+          totalEvents: winEvents.length,
+          pageViews: visits,
+          uniqueSessions,
+          downloads: singleDl,
+          kitZips,
+          pdfDownloads: pdfs,
+          aiCutouts,
+          shares,
+          tours,
+          topExams: topExams.slice(0, 5),
+          topSources: topSources.slice(0, 5),
+        };
+
+        if (triggerSummary) {
+          generateAiSummary(false);
+        }
+      } catch (err) {
+        document.getElementById('ai-summary-text').textContent =
+          'Hi sp! Could not reach Firestore telemetry right now.';
+      }
+    }
+
+    async function generateAiSummary(manual) {
+      if (!lastDigest) return;
+      const textEl = document.getElementById('ai-summary-text');
+      const metaEl = document.getElementById('ai-summary-meta');
+      if (manual) textEl.textContent = 'Summarizing with Cloudflare Workers AI…';
+      try {
+        const res = await fetch('/api/admin-summary', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ digest: lastDigest }),
+        });
+        const data = await res.json();
+        if (data?.summary) {
+          textEl.textContent = data.summary;
+          metaEl.textContent = `${data.source || 'Edge AI'} · ${data.model || 'edge'}`;
+        }
+      } catch {
+        textEl.textContent = `Hi sp! ${lastDigest.windowLabel}, XamFix logged ${lastDigest.totalEvents} events (${lastDigest.pageViews} visits, ${lastDigest.downloads + lastDigest.kitZips} downloads).`;
+        metaEl.textContent = 'Local fallback summary';
+      }
+    }
+
+    function unlockDashboard() {
+      document.getElementById('auth-modal').style.display = 'none';
+      document.getElementById('admin-app').style.display = 'block';
+      renderPresetsTable();
+      loadTelemetry(true);
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => loadTelemetry(false), 30000);
+    }
+
+    if (
+      localStorage.getItem('xamfix_admin_auth') === 'true' ||
+      sessionStorage.getItem('xamfix_admin_auth') === 'true'
+    ) {
+      unlockDashboard();
+    }
+  </script>
+</body>
+</html>
