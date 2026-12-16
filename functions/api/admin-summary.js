@@ -76,6 +76,25 @@ async function runWorkersAiSummary(aiBinding, digest) {
   return null;
 }
 
+export async function onRequestGet() {
+  return new Response(
+    JSON.stringify({
+      ok: true,
+      service: 'XamFix Admin HQ AI Summary API',
+      dashboard: 'https://xamfix.pages.dev/admin/',
+      usage: 'POST JSON { digest } to generate a summary.',
+    }),
+    {
+      status: 200,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      },
+    }
+  );
+}
+
 export async function onRequestOptions() {
   return new Response(null, {
     headers: {
