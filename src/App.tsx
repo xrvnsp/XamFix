@@ -1170,15 +1170,6 @@ export function App() {
           >
             GitHub (xrvnsp/XamFix)
           </a>
-          <span aria-hidden="true" className="text-[#999999]">·</span>
-          <a
-            href="https://www.xrvnsp.qd.je"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#555555] dark:text-[#cccccc] hover:text-[#1d1d1f] dark:hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xf-focus)] rounded"
-          >
-            xrvnsp.qd.je
-          </a>
         </div>
       </footer>
 

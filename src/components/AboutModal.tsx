@@ -140,7 +140,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ open, onClose, onWatchTo
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium bg-[var(--xf-primary-soft)] text-[var(--xf-primary)] dark:text-[var(--xf-accent)] border border-[var(--xf-primary)]/25 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xf-focus)] transition"
             >
               <Globe className="w-3.5 h-3.5" />
-              <span>xrvnsp.qd.je</span>
+              <span>Portfolio · xrvnsp.qd.je</span>
               <ExternalLink className="w-3.5 h-3.5 opacity-75" />
             </a>
 
