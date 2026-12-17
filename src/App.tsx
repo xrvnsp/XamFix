@@ -15,6 +15,7 @@ import {
   FileText,
   Palette,
   PlayCircle,
+  Info,
 } from 'lucide-react';
 import {
   EXAM_CORES,
@@ -33,6 +34,7 @@ import { OnboardingPicker } from './components/OnboardingPicker';
 import { XamFixLogo } from './components/XamFixLogo';
 import { SuccessModal, type DownloadCelebrationInfo } from './components/SuccessModal';
 import { PdfCounsellingTool } from './components/PdfCounsellingTool';
+import { AboutModal } from './components/AboutModal';
 
 const TourModal = lazy(() => import('./components/TourModal'));
 import {
@@ -262,6 +264,7 @@ export function App() {
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showTour, setShowTour] = useState<boolean>(false);
+  const [showAbout, setShowAbout] = useState<boolean>(false);
   const [aiCutoutBusy, setAiCutoutBusy] = useState<boolean>(false);
   const [aiCutoutError, setAiCutoutError] = useState<string | null>(null);
   const hasLoggedPageView = useRef(false);
@@ -814,6 +817,17 @@ export function App() {
 
             <button
               type="button"
+              onClick={() => setShowAbout(true)}
+              aria-label="About XamFix"
+              title="About XamFix & GitHub"
+              className="inline-flex items-center gap-1 px-2.5 h-8 rounded-full bg-[#272729] hover:bg-[#3a3a3c] text-white text-[12px] active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xf-focus)] cursor-pointer"
+            >
+              <Info className="w-3.5 h-3.5 text-[var(--xf-accent)]" />
+              <span className="hidden sm:inline">About</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
@@ -1135,12 +1149,44 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#e0e0e0] dark:border-white/10 bg-[var(--xf-subtle)] py-8 px-4 text-center">
+      <footer className="border-t border-[#e0e0e0] dark:border-white/10 bg-[var(--xf-subtle)] py-8 px-4 text-center space-y-2.5">
         <p className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc] tracking-[-0.12px]">
           Zero-stress exam uploads for medicos — built by a proud medico&apos;s husband ❤️
         </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 text-[12px]">
+          <button
+            type="button"
+            onClick={() => setShowAbout(true)}
+            className="text-[var(--xf-primary)] dark:text-[var(--xf-accent)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xf-focus)] rounded cursor-pointer"
+          >
+            About XamFix
+          </button>
+          <span aria-hidden="true" className="text-[#999999]">·</span>
+          <a
+            href="https://github.com/xrvnsp/XamFix"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#555555] dark:text-[#cccccc] hover:text-[#1d1d1f] dark:hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xf-focus)] rounded"
+          >
+            GitHub (xrvnsp/XamFix)
+          </a>
+          <span aria-hidden="true" className="text-[#999999]">·</span>
+          <a
+            href="https://www.xrvnsp.qd.je"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#555555] dark:text-[#cccccc] hover:text-[#1d1d1f] dark:hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xf-focus)] rounded"
+          >
+            xrvnsp.qd.je
+          </a>
+        </div>
       </footer>
 
+      <AboutModal
+        open={showAbout}
+        onClose={() => setShowAbout(false)}
+        onWatchTour={() => setShowTour(true)}
+      />
       <SuccessModal info={celebration} onClose={() => setCelebration(null)} />
       <Suspense fallback={null}>
         {showTour && <TourModal open={showTour} onClose={() => setShowTour(false)} />}
