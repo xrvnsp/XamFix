@@ -459,24 +459,26 @@
         </div>
 
         <div id="vid-syringe-wrap" style="display:none;align-items:center;gap:14px;padding:12px 14px;margin-bottom:12px;border-radius:12px;background:rgba(16,185,129,0.08);border:1px solid var(--border-strong);">
-          <svg viewBox="0 0 240 48" width="220" height="44" aria-hidden="true" style="flex-shrink:0;">
+          <svg viewBox="0 0 340 48" width="260" height="40" aria-hidden="true" style="flex-shrink:0;">
             <!-- Needle & Hub -->
-            <line x1="200" y1="24" x2="236" y2="24" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
-            <rect x="190" y="18" width="12" height="12" rx="3" fill="#64748b"/>
-            <!-- Glass Barrel -->
-            <rect x="64" y="10" width="128" height="28" rx="6" fill="rgba(255,255,255,0.06)" stroke="#75efc9" stroke-width="2"/>
+            <line x1="290" y1="24" x2="334" y2="24" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="278" y="18" width="14" height="12" rx="3" fill="#64748b"/>
+            <!-- Barrel Finger Flange -->
+            <rect x="148" y="6" width="5" height="36" rx="2" fill="#75efc9"/>
+            <!-- Glass Barrel (x=152..278) -->
+            <rect x="152" y="10" width="126" height="28" rx="6" fill="rgba(255,255,255,0.06)" stroke="#75efc9" stroke-width="2"/>
             <!-- Animated Liquid Fill -->
-            <rect id="vid-syringe-fill" x="66" y="12" width="0" height="24" rx="4" fill="#10b981"/>
+            <rect id="vid-syringe-fill" x="154" y="12" width="0" height="24" rx="4" fill="#10b981"/>
             <!-- Graduation Ticks -->
-            <line x1="90" y1="10" x2="90" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-            <line x1="115" y1="10" x2="115" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-            <line x1="140" y1="10" x2="140" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-            <line x1="165" y1="10" x2="165" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-            <!-- Plunger Rod & Handle -->
+            <line x1="176" y1="10" x2="176" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="201" y1="10" x2="201" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="226" y1="10" x2="226" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="251" y1="10" x2="251" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <!-- Full-length Plunger Rod (handle stays outside barrel even at 100%) -->
             <g id="vid-syringe-plunger" transform="translate(0, 0)">
-              <rect x="16" y="21" width="50" height="6" rx="2" fill="#cbd5e1"/>
-              <rect x="10" y="12" width="8" height="24" rx="3" fill="#75efc9"/>
-              <rect x="62" y="13" width="6" height="22" rx="2" fill="#34d399"/>
+              <rect x="16" y="21" width="136" height="6" rx="2" fill="#cbd5e1"/>
+              <rect x="8" y="11" width="9" height="26" rx="3" fill="#75efc9"/>
+              <rect x="148" y="13" width="6" height="22" rx="2" fill="#34d399"/>
             </g>
           </svg>
           <div style="min-width:0;flex:1;">
@@ -552,24 +554,26 @@
         </div>
 
         <div id="vid-syringe-wrap" style="display:none;align-items:center;gap:14px;padding:12px 14px;margin-bottom:12px;border-radius:12px;background:rgba(16,185,129,0.08);border:1px solid var(--border-strong);">
-          <svg viewBox="0 0 240 48" width="220" height="44" aria-hidden="true" style="flex-shrink:0;">
+          <svg viewBox="0 0 340 48" width="260" height="40" aria-hidden="true" style="flex-shrink:0;">
             <!-- Needle & Hub -->
-            <line x1="200" y1="24" x2="236" y2="24" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
-            <rect x="190" y="18" width="12" height="12" rx="3" fill="#64748b"/>
-            <!-- Glass Barrel -->
-            <rect x="64" y="10" width="128" height="28" rx="6" fill="rgba(255,255,255,0.06)" stroke="#75efc9" stroke-width="2"/>
+            <line x1="290" y1="24" x2="334" y2="24" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="278" y="18" width="14" height="12" rx="3" fill="#64748b"/>
+            <!-- Barrel Finger Flange -->
+            <rect x="148" y="6" width="5" height="36" rx="2" fill="#75efc9"/>
+            <!-- Glass Barrel (x=152..278) -->
+            <rect x="152" y="10" width="126" height="28" rx="6" fill="rgba(255,255,255,0.06)" stroke="#75efc9" stroke-width="2"/>
             <!-- Animated Liquid Fill -->
-            <rect id="vid-syringe-fill" x="66" y="12" width="0" height="24" rx="4" fill="#10b981"/>
+            <rect id="vid-syringe-fill" x="154" y="12" width="0" height="24" rx="4" fill="#10b981"/>
             <!-- Graduation Ticks -->
-            <line x1="90" y1="10" x2="90" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-            <line x1="115" y1="10" x2="115" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-            <line x1="140" y1="10" x2="140" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-            <line x1="165" y1="10" x2="165" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-            <!-- Plunger Rod & Handle -->
+            <line x1="176" y1="10" x2="176" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="201" y1="10" x2="201" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="226" y1="10" x2="226" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="251" y1="10" x2="251" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <!-- Full-length Plunger Rod (handle stays outside barrel even at 100%) -->
             <g id="vid-syringe-plunger" transform="translate(0, 0)">
-              <rect x="16" y="21" width="50" height="6" rx="2" fill="#cbd5e1"/>
-              <rect x="10" y="12" width="8" height="24" rx="3" fill="#75efc9"/>
-              <rect x="62" y="13" width="6" height="22" rx="2" fill="#34d399"/>
+              <rect x="16" y="21" width="136" height="6" rx="2" fill="#cbd5e1"/>
+              <rect x="8" y="11" width="9" height="26" rx="3" fill="#75efc9"/>
+              <rect x="148" y="13" width="6" height="22" rx="2" fill="#34d399"/>
             </g>
           </svg>
           <div style="min-width:0;flex:1;">
