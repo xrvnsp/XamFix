@@ -302,23 +302,8 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, W, H);
 
-        ctx.drawImage(pictures[5], 90, 80, 72, 72);
-        drawText('XamFix', 182, 134, 52, 'white', 700);
-        const urlLabel = 'xamfix.pages.dev';
-        ctx.font = '700 31px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif';
-        const pillPadX = 28;
-        const pillW = ctx.measureText(urlLabel).width + pillPadX * 2;
-        const pillX = W - 90 - pillW;
-        ctx.save();
-        ctx.fillStyle = 'rgba(117, 239, 201, 0.14)';
-        ctx.strokeStyle = 'rgba(117, 239, 201, 0.55)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(pillX, 84, pillW, 56, 28);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-        drawText(urlLabel, pillX + pillPadX, 123, 31, MINT, 700, pillW);
+        ctx.drawImage(pictures[5], 90, 68, 72, 72);
+        drawText('XamFix', 182, 122, 52, 'white', 700);
         drawText('xamfix.pages.dev · 100% Browser Processed · Ad-Free', 90, 865, 30, MINT, 600, 680);
 
         ctx.save();
@@ -329,11 +314,11 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
         drawText(d, 90, 715, 37, index === 8 ? MINT : '#e3f5ef', index === 8 ? 700 : 400);
         ctx.restore();
 
-        const factor = Math.min(1030 / w, 818 / h) * (0.96 + 0.04 * enter + 0.02 * p);
+        const factor = Math.min(1030 / w, 790 / h) * (0.96 + 0.04 * enter + 0.02 * p);
         const width = w * factor;
         const height = h * factor;
         const x = 1315 - width / 2 + 50 * (1 - enter);
-        const y = 540 - height / 2;
+        const y = 562 - height / 2;
 
         ctx.save();
         ctx.shadowColor = '#001410a0';
@@ -357,6 +342,23 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
           drawCursor(ctx, x, y, width, height, sx, sy, factor, tx, ty, p);
         }
         ctx.restore();
+
+        // Top-right URL pill drawn cleanly above screenshot frame
+        const urlLabel = 'xamfix.pages.dev';
+        ctx.font = '700 30px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif';
+        const pillPadX = 26;
+        const pillW = ctx.measureText(urlLabel).width + pillPadX * 2;
+        const pillX = W - 90 - pillW;
+        ctx.save();
+        ctx.fillStyle = 'rgba(117, 239, 201, 0.14)';
+        ctx.strokeStyle = 'rgba(117, 239, 201, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(pillX, 34, pillW, 52, 26);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        drawText(urlLabel, pillX + pillPadX, 70, 30, MINT, 700, pillW);
 
         for (let j = 0; j < SHOTS.length; j++) {
           ctx.fillStyle = '#ffffff32';
