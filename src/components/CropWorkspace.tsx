@@ -658,7 +658,7 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                       )}
                     </div>
                     <p className="text-[12px] text-[#7a7a7a] dark:text-[#cccccc] mt-1">
-                      Updates live as you drag sliders below — no scrolling needed.
+                      Updates live as you drag sliders below, no scrolling needed.
                     </p>
                   </div>
                 </div>
@@ -834,11 +834,12 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
                     type="checkbox"
+                    aria-label="Enable Name and Date Slate"
                     checked={settings.nameDateEnabled}
                     onChange={(e) => onChangeSettings({ nameDateEnabled: e.target.checked })}
                     className="sr-only peer"
                   />
-                  <div className="w-10 h-6 bg-[#d2d2d7] dark:bg-[#424245] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-4 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--xf-primary)]" />
+                  <div className="w-10 h-6 bg-[#d2d2d7] dark:bg-[#424245] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--xf-focus)] rounded-full peer peer-checked:after:translate-x-4 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-[var(--xf-primary)]" />
                 </label>
               </div>
 
@@ -850,29 +851,31 @@ export const CropWorkspace: React.FC<CropWorkspaceProps> = ({
 
               <div className={`space-y-3 transition ${settings.nameDateEnabled ? '' : 'opacity-45 pointer-events-none'}`}>
                 <div>
-                  <label className="block text-[12px] text-[#7a7a7a] dark:text-[#cccccc] mb-1">
+                  <label htmlFor="xf-candidate-name" className="block text-[12px] text-[#7a7a7a] dark:text-[#cccccc] mb-1">
                     Candidate Full Name
                   </label>
                   <input
+                    id="xf-candidate-name"
                     type="text"
                     value={settings.candidateName}
                     onChange={(e) => onChangeSettings({ candidateName: e.target.value })}
                     placeholder="e.g. DR. SURYA PRAKASH"
-                    className="w-full px-3.5 py-2 text-[14px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/15 rounded-lg text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--xf-focus)] uppercase"
+                    className="w-full px-3.5 py-2 text-[14px] bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/15 rounded-lg text-[#1d1d1f] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xf-focus)] uppercase"
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] text-[#7a7a7a] dark:text-[#cccccc] mb-1">
+                  <label htmlFor="xf-photo-dop" className="block text-[12px] text-[#7a7a7a] dark:text-[#cccccc] mb-1">
                     Date of Photograph (DOP)
                   </label>
                   <div className="relative">
                     <Calendar className="w-4 h-4 text-[#7a7a7a] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
+                      id="xf-photo-dop"
                       type="text"
                       value={settings.photoDate}
                       onChange={(e) => onChangeSettings({ photoDate: e.target.value })}
                       placeholder="DD/MM/YYYY"
-                      className="w-full pl-9 pr-3.5 py-2 text-[14px] font-mono-num bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/15 rounded-lg text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--xf-focus)]"
+                      className="w-full pl-9 pr-3.5 py-2 text-[14px] font-mono-num bg-[var(--xf-subtle)] border border-[#e0e0e0] dark:border-white/15 rounded-lg text-[#1d1d1f] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xf-focus)]"
                     />
                   </div>
                 </div>

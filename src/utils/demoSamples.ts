@@ -1,17 +1,41 @@
 import type { DocumentKind } from '../data/exams';
 
 const DEMO_MEDICO_PROFILES = [
-  { gender: 'male' as const, name: 'DR. SURYA PRAKASH' },
-  { gender: 'female' as const, name: 'DR. KAYALVIZHI PRAKASH' },
+  { gender: 'male' as const, name: 'DR. SURYA PRAKASH', photoSrc: '/demo/demo-male.jpg' },
+  { gender: 'female' as const, name: 'DR. KAYALVIZHI PRAKASH', photoSrc: '/demo/demo-female.jpg' },
 ];
 
+function loadImageSrc(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Failed to load ${src}`));
+    img.src = src;
+  });
+}
+
 /**
- * Generates clean synthetic demo images locally via Canvas/SVG so medicos can
- * immediately test cropping, paper-whitening, Name/Date slate, and KB compression.
+ * Loads realistic male/female demo passport portraits (marked "DEMO PIC") or
+ * generates synthetic signature/thumb scans locally so medicos can test immediately.
  */
-export function generateDemoImage(
+export async function generateDemoImage(
   kind: DocumentKind
 ): Promise<{ img: HTMLImageElement; filename: string; demoName?: string }> {
+  if (kind === 'photo') {
+    const profile =
+      DEMO_MEDICO_PROFILES[Math.floor(Math.random() * DEMO_MEDICO_PROFILES.length)];
+    const filename =
+      profile.gender === 'female'
+        ? 'demo_dr_kayalvizhi_prakash.jpg'
+        : 'demo_dr_surya_prakash.jpg';
+    try {
+      const img = await loadImageSrc(profile.photoSrc);
+      return { img, filename, demoName: profile.name };
+    } catch {
+      // Fallback to inline SVG if offline before /demo/ is cached
+    }
+  }
+
   return new Promise((resolve, reject) => {
     let svg = '';
     let filename = 'demo_sample.png';

@@ -446,6 +446,7 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 apple-frosted-bar animate-fade-in"
     >
       <div
+        role="presentation"
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-6xl max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-1.5rem)] flex flex-col rounded-2xl bg-[var(--xf-card)] border border-black/10 dark:border-white/15 shadow-2xl overflow-hidden animate-pop-in"
       >

@@ -793,7 +793,7 @@ export function App() {
                 aria-label="Choose UI Theme"
                 value={palette}
                 onChange={(e) => setPalette(e.target.value as PaletteId)}
-                className="bg-transparent text-white focus:outline-none cursor-pointer pr-1 truncate"
+                className="bg-transparent text-white focus-visible:outline-2 focus-visible:outline-[var(--xf-focus)] focus-visible:outline-offset-2 rounded cursor-pointer pr-1 truncate"
               >
                 <optgroup label="Core Studio Themes (5)" className="bg-[#1d1d1f] text-[#cccccc]">
                   {CORE_THEMES.map((opt) => (

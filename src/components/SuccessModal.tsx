@@ -83,7 +83,7 @@ const NotoThumbsUpBadge: React.FC = () => {
       {/* Rotated glow aura behind the thumbs-up while zooming; hides cleanly when zoom ends */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-1 rounded-full blur-md animate-burst-aura"
+        className="pointer-events-none absolute -inset-1 rounded-full blur-md animate-burst-aura motion-reduce:animate-none"
         style={{
           background:
             'conic-gradient(from 0deg, var(--xf-accent), #fbbf24, var(--xf-primary), #fbbf24, var(--xf-accent))',
@@ -183,6 +183,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({ info, onClose }) => 
     >
       {/* Ambient Glow Card Wrapper */}
       <div
+        role="presentation"
         key={animKey}
         onClick={(e) => e.stopPropagation()}
         onMouseMove={(e) => {

@@ -88,10 +88,11 @@ export const ExamSidebar: React.FC<ExamSidebarProps> = ({
           <Search className="w-3.5 h-3.5 text-[#7a7a7a] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
+            aria-label="Search medical and dental exams"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search NEET, INI-CET, KEA..."
-            className="w-full h-11 pl-10 pr-4 text-[14px] bg-[var(--xf-card)] border border-black/[0.08] dark:border-white/15 rounded-full text-[#1d1d1f] dark:text-white placeholder:text-[#7a7a7a] focus:outline-none focus:ring-2 focus:ring-[var(--xf-focus)] transition"
+            className="w-full h-11 pl-10 pr-4 text-[14px] bg-[var(--xf-card)] border border-black/[0.08] dark:border-white/15 rounded-full text-[#1d1d1f] dark:text-white placeholder:text-[#7a7a7a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xf-focus)] transition"
           />
         </div>
 
