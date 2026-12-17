@@ -78,7 +78,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ open, onClose, onWatchTo
             in seconds.
           </p>
           <p className="mt-2.5 text-[13px] font-medium text-[#555555] dark:text-[#cccccc]">
-            Built by <span className="text-[#1d1d1f] dark:text-white font-semibold">Saravana Prakash</span>, developer and proud medico&apos;s husband.
+            Built by a proud medico&apos;s husband · Open Source &amp; Open for Contributions.
           </p>
         </div>
 
@@ -102,14 +102,17 @@ export const AboutModal: React.FC<AboutModalProps> = ({ open, onClose, onWatchTo
           <li className="flex items-start gap-2.5">
             <Zap className="w-4 h-4 text-[var(--xf-accent)] mt-0.5 shrink-0" />
             <span>
-              <strong className="text-[#1d1d1f] dark:text-white">Free &amp; Ad-Free:</strong> Zero
-              popups, zero watermarks, and zero sign-up.
+              <strong className="text-[#1d1d1f] dark:text-white">Free, Ad-Free &amp; Open Source:</strong> Zero
+              popups, zero watermarks, and open for community contributions (presets, bug fixes &amp; PRs welcome).
             </span>
           </li>
         </ul>
 
         {/* GitHub Badge & Creator Website */}
         <div className="mt-5 pt-4 border-t border-[#e0e0e0] dark:border-white/10 space-y-3">
+          <p className="text-[12px] text-[#555555] dark:text-[#cccccc]">
+            Open source on GitHub — issues, new exam presets, and pull requests are welcome.
+          </p>
           <div className="flex flex-wrap items-center gap-2.5">
             <a
               href="https://github.com/xrvnsp/XamFix"
