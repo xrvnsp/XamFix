@@ -221,10 +221,19 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, W, H);
 
-        // Top Brand Row
+        // Top Brand Row + Website URL Pill
         ctx.drawImage(pictures[5], 72, 74, 68, 68);
-        drawText('XamFix', 158, 125, 48, 'white', 700, 400);
-        drawText('100% Offline · Ad-Free', 625, 118, 28, MINT, 600, 390);
+        drawText('XamFix', 158, 125, 48, 'white', 700, 320);
+        ctx.save();
+        ctx.fillStyle = 'rgba(117, 239, 201, 0.14)';
+        ctx.strokeStyle = 'rgba(117, 239, 201, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(622, 76, 386, 60, 30);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        drawText('xamfix.pages.dev', 654, 117, 32, MINT, 700, 330);
 
         // Bold 2-line Headline + Subhead
         ctx.save();
@@ -280,7 +289,7 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
             8
           );
         }
-        drawText('Skip 5 websites · xamfix.pages.dev', 72, 1830, 32, '#cceee2', 600, 936);
+        drawText('xamfix.pages.dev · 100% Offline · Ad-Free', 72, 1830, 32, MINT, 700, 936);
       } else {
         const glow = ctx.createRadialGradient(1370, 500, 10, 1370, 500, 840);
         glow.addColorStop(0, '#25c18b55');
@@ -290,7 +299,17 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
 
         ctx.drawImage(pictures[5], 90, 80, 72, 72);
         drawText('XamFix', 182, 134, 52, 'white', 700);
-        drawText('100% Browser Processed · Clutter & Ad-Free', 90, 865, 32, MINT, 600);
+        ctx.save();
+        ctx.fillStyle = 'rgba(117, 239, 201, 0.14)';
+        ctx.strokeStyle = 'rgba(117, 239, 201, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(1450, 84, 380, 58, 29);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        drawText('xamfix.pages.dev', 1485, 124, 31, MINT, 700, 320);
+        drawText('xamfix.pages.dev · 100% Browser Processed · Ad-Free', 90, 865, 30, MINT, 600, 680);
 
         ctx.save();
         ctx.translate(0, 26 * (1 - enter));

@@ -989,8 +989,14 @@
         glow.addColorStop(0, '#25c18b50'); glow.addColorStop(1, '#25c18b00');
         ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
         ctx.drawImage(vidPics[5], 72, 74, 68, 68);
-        drawText('XamFix', 158, 125, 48, 'white', 700, 400);
-        drawText('100% Offline · Ad-Free', 625, 118, 28, VID_MINT, 600, 390);
+        drawText('XamFix', 158, 125, 48, 'white', 700, 320);
+        ctx.save();
+        ctx.fillStyle = 'rgba(117, 239, 201, 0.14)';
+        ctx.strokeStyle = 'rgba(117, 239, 201, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(622, 76, 386, 60, 30); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        drawText('xamfix.pages.dev', 654, 117, 32, VID_MINT, 700, 330);
         ctx.save(); ctx.translate(0, 24 * (1 - enter));
         drawText(a, 72, 295, 92, '#ffffff', 700, 936);
         drawText(b, 72, 398, 92, VID_MINT, 700, 936);
@@ -1013,14 +1019,21 @@
           ctx.fillStyle = '#ffffff32'; ctx.fillRect(startX + j * (barW + gap), 1740, barW, 8);
           ctx.fillStyle = VID_MINT; ctx.fillRect(startX + j * (barW + gap), 1740, j < index ? barW : j === index ? barW * p : 0, 8);
         }
-        drawText('Skip 5 websites · xamfix.pages.dev', 72, 1830, 32, '#cceee2', 600, 936);
+        drawText('xamfix.pages.dev · 100% Offline · Ad-Free', 72, 1830, 32, VID_MINT, 700, 936);
       } else {
         const glow = ctx.createRadialGradient(1370, 500, 10, 1370, 500, 840);
         glow.addColorStop(0, '#25c18b55'); glow.addColorStop(1, '#25c18b00');
         ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
         ctx.drawImage(vidPics[5], 90, 80, 72, 72);
         drawText('XamFix', 182, 134, 52, 'white', 700);
-        drawText('100% Browser Processed · Clutter & Ad-Free', 90, 865, 32, VID_MINT, 600);
+        ctx.save();
+        ctx.fillStyle = 'rgba(117, 239, 201, 0.14)';
+        ctx.strokeStyle = 'rgba(117, 239, 201, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(1450, 84, 380, 58, 29); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        drawText('xamfix.pages.dev', 1485, 124, 31, VID_MINT, 700, 320);
+        drawText('xamfix.pages.dev · 100% Browser Processed · Ad-Free', 90, 865, 30, VID_MINT, 600, 680);
         ctx.save(); ctx.translate(0, 26 * (1 - enter));
         drawText(a, 84, 428, 99, '#ffffff', 700);
         drawText(b, 84, 538, 99, VID_MINT, 700);
