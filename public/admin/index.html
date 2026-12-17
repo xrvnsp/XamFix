@@ -458,6 +458,33 @@
           <span id="vid-scene-pill" class="pill cyan" style="white-space:nowrap;">1 / 9</span>
         </div>
 
+        <div id="vid-syringe-wrap" style="display:none;align-items:center;gap:14px;padding:12px 14px;margin-bottom:12px;border-radius:12px;background:rgba(16,185,129,0.08);border:1px solid var(--border-strong);">
+          <svg viewBox="0 0 240 48" width="220" height="44" aria-hidden="true" style="flex-shrink:0;">
+            <!-- Needle & Hub -->
+            <line x1="200" y1="24" x2="236" y2="24" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="190" y="18" width="12" height="12" rx="3" fill="#64748b"/>
+            <!-- Glass Barrel -->
+            <rect x="64" y="10" width="128" height="28" rx="6" fill="rgba(255,255,255,0.06)" stroke="#75efc9" stroke-width="2"/>
+            <!-- Animated Liquid Fill -->
+            <rect id="vid-syringe-fill" x="66" y="12" width="0" height="24" rx="4" fill="#10b981"/>
+            <!-- Graduation Ticks -->
+            <line x1="90" y1="10" x2="90" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="115" y1="10" x2="115" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="140" y1="10" x2="140" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="165" y1="10" x2="165" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <!-- Plunger Rod & Handle -->
+            <g id="vid-syringe-plunger" transform="translate(0, 0)">
+              <rect x="16" y="21" width="50" height="6" rx="2" fill="#cbd5e1"/>
+              <rect x="10" y="12" width="8" height="24" rx="3" fill="#75efc9"/>
+              <rect x="62" y="13" width="6" height="22" rx="2" fill="#34d399"/>
+            </g>
+          </svg>
+          <div style="min-width:0;flex:1;">
+            <div id="vid-syringe-label" class="mono" style="font-size:0.84rem;font-weight:700;color:var(--mint);">Preparing syringe… 0%</div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">Encoding 60fps H.264 frames locally in your browser</div>
+          </div>
+        </div>
+
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <button type="button" id="vid-pause" class="btn-chip">Pause</button>
@@ -522,6 +549,33 @@
           <span id="vid-clock" class="mono" style="font-size:0.8rem;color:var(--mint);white-space:nowrap;">00:00 / 00:35</span>
           <input id="vid-seek" type="range" min="0" max="34.999" step="0.001" value="0" style="width:100%;accent-color:var(--emerald);cursor:pointer;" />
           <span id="vid-scene-pill" class="pill cyan" style="white-space:nowrap;">1 / 9</span>
+        </div>
+
+        <div id="vid-syringe-wrap" style="display:none;align-items:center;gap:14px;padding:12px 14px;margin-bottom:12px;border-radius:12px;background:rgba(16,185,129,0.08);border:1px solid var(--border-strong);">
+          <svg viewBox="0 0 240 48" width="220" height="44" aria-hidden="true" style="flex-shrink:0;">
+            <!-- Needle & Hub -->
+            <line x1="200" y1="24" x2="236" y2="24" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="190" y="18" width="12" height="12" rx="3" fill="#64748b"/>
+            <!-- Glass Barrel -->
+            <rect x="64" y="10" width="128" height="28" rx="6" fill="rgba(255,255,255,0.06)" stroke="#75efc9" stroke-width="2"/>
+            <!-- Animated Liquid Fill -->
+            <rect id="vid-syringe-fill" x="66" y="12" width="0" height="24" rx="4" fill="#10b981"/>
+            <!-- Graduation Ticks -->
+            <line x1="90" y1="10" x2="90" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="115" y1="10" x2="115" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="140" y1="10" x2="140" y2="18" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="165" y1="10" x2="165" y2="20" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <!-- Plunger Rod & Handle -->
+            <g id="vid-syringe-plunger" transform="translate(0, 0)">
+              <rect x="16" y="21" width="50" height="6" rx="2" fill="#cbd5e1"/>
+              <rect x="10" y="12" width="8" height="24" rx="3" fill="#75efc9"/>
+              <rect x="62" y="13" width="6" height="22" rx="2" fill="#34d399"/>
+            </g>
+          </svg>
+          <div style="min-width:0;flex:1;">
+            <div id="vid-syringe-label" class="mono" style="font-size:0.84rem;font-weight:700;color:var(--mint);">Preparing syringe… 0%</div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">Encoding 60fps H.264 frames locally in your browser</div>
+          </div>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
@@ -990,13 +1044,18 @@
         ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
         ctx.drawImage(vidPics[5], 72, 74, 68, 68);
         drawText('XamFix', 158, 125, 48, 'white', 700, 320);
+        const urlLabel = 'xamfix.pages.dev';
+        ctx.font = '700 32px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif';
+        const pillPadX = 28;
+        const pillW = ctx.measureText(urlLabel).width + pillPadX * 2;
+        const pillX = W - 72 - pillW;
         ctx.save();
         ctx.fillStyle = 'rgba(117, 239, 201, 0.14)';
         ctx.strokeStyle = 'rgba(117, 239, 201, 0.55)';
         ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.roundRect(622, 76, 386, 60, 30); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(pillX, 76, pillW, 58, 29); ctx.fill(); ctx.stroke();
         ctx.restore();
-        drawText('xamfix.pages.dev', 654, 117, 32, VID_MINT, 700, 330);
+        drawText(urlLabel, pillX + pillPadX, 116, 32, VID_MINT, 700, pillW);
         ctx.save(); ctx.translate(0, 24 * (1 - enter));
         drawText(a, 72, 295, 92, '#ffffff', 700, 936);
         drawText(b, 72, 398, 92, VID_MINT, 700, 936);
@@ -1026,13 +1085,18 @@
         ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
         ctx.drawImage(vidPics[5], 90, 80, 72, 72);
         drawText('XamFix', 182, 134, 52, 'white', 700);
+        const urlLabel = 'xamfix.pages.dev';
+        ctx.font = '700 31px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif';
+        const pillPadX = 28;
+        const pillW = ctx.measureText(urlLabel).width + pillPadX * 2;
+        const pillX = W - 90 - pillW;
         ctx.save();
         ctx.fillStyle = 'rgba(117, 239, 201, 0.14)';
         ctx.strokeStyle = 'rgba(117, 239, 201, 0.55)';
         ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.roundRect(1450, 84, 380, 58, 29); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(pillX, 84, pillW, 56, 28); ctx.fill(); ctx.stroke();
         ctx.restore();
-        drawText('xamfix.pages.dev', 1485, 124, 31, VID_MINT, 700, 320);
+        drawText(urlLabel, pillX + pillPadX, 123, 31, VID_MINT, 700, pillW);
         drawText('xamfix.pages.dev · 100% Browser Processed · Ad-Free', 90, 865, 30, VID_MINT, 600, 680);
         ctx.save(); ctx.translate(0, 26 * (1 - enter));
         drawText(a, 84, 428, 99, '#ffffff', 700);
@@ -1118,6 +1182,19 @@
       const statusEl = document.getElementById('vid-status');
       const canvas = document.getElementById('vid-canvas');
       const ctx = canvas.getContext('2d');
+      const syringeWrap = document.getElementById('vid-syringe-wrap');
+      const syringeFill = document.getElementById('vid-syringe-fill');
+      const syringePlunger = document.getElementById('vid-syringe-plunger');
+      const syringeLabel = document.getElementById('vid-syringe-label');
+      const updateSyringe = (pct, label) => {
+        const clamped = Math.max(0, Math.min(100, pct));
+        const fillW = Math.round((clamped / 100) * 124);
+        syringeFill.setAttribute('width', String(fillW));
+        syringePlunger.setAttribute('transform', `translate(${fillW}, 0)`);
+        syringeLabel.textContent = label;
+      };
+      syringeWrap.style.display = 'flex';
+      updateSyringe(0, 'Preparing syringe… 0%');
       dlP.disabled = true; dlL.disabled = true;
 
       let encoder, failure;
@@ -1172,11 +1249,15 @@
           encoder.encode(frame, { keyFrame: i % VID_FPS === 0 });
           frame.close();
           if (i % 6 === 0 || encoder.encodeQueueSize > 4) {
-            statusEl.textContent = `Exporting ${exportMode === 'portrait' ? '9:16' : '16:9'} ${useMp4 ? 'MP4' : 'WebM'} · ${Math.floor((i * 100) / VID_TOTAL_FRAMES)}%`;
+            const pct = Math.floor((i * 100) / VID_TOTAL_FRAMES);
+            const msg = `Exporting ${exportMode === 'portrait' ? '9:16' : '16:9'} ${useMp4 ? 'MP4' : 'WebM'} · ${pct}%`;
+            statusEl.textContent = msg;
+            updateSyringe(pct, msg);
             await new Promise((r) => setTimeout(r, 1));
             if (encoder.encodeQueueSize > 4) await encoder.flush();
           }
         }
+        updateSyringe(100, 'Finalizing MP4… 100%');
         await encoder.flush();
 
         let blob;
@@ -1202,6 +1283,7 @@
         statusEl.textContent = ex.message || 'Export failed';
       } finally {
         if (encoder && encoder.state !== 'closed') encoder.close();
+        syringeWrap.style.display = 'none';
         dlP.disabled = false; dlL.disabled = false;
         vidLast = performance.now();
         vidBusy = false;

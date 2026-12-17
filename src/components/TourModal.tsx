@@ -221,19 +221,24 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, W, H);
 
-        // Top Brand Row + Website URL Pill
+        // Top Brand Row + Auto-sized Website URL Pill
         ctx.drawImage(pictures[5], 72, 74, 68, 68);
         drawText('XamFix', 158, 125, 48, 'white', 700, 320);
+        const urlLabel = 'xamfix.pages.dev';
+        ctx.font = '700 32px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif';
+        const pillPadX = 28;
+        const pillW = ctx.measureText(urlLabel).width + pillPadX * 2;
+        const pillX = W - 72 - pillW;
         ctx.save();
         ctx.fillStyle = 'rgba(117, 239, 201, 0.14)';
         ctx.strokeStyle = 'rgba(117, 239, 201, 0.55)';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.roundRect(622, 76, 386, 60, 30);
+        ctx.roundRect(pillX, 76, pillW, 58, 29);
         ctx.fill();
         ctx.stroke();
         ctx.restore();
-        drawText('xamfix.pages.dev', 654, 117, 32, MINT, 700, 330);
+        drawText(urlLabel, pillX + pillPadX, 116, 32, MINT, 700, pillW);
 
         // Bold 2-line Headline + Subhead
         ctx.save();
@@ -299,16 +304,21 @@ const TourModal: React.FC<TourModalProps> = ({ open, onClose }) => {
 
         ctx.drawImage(pictures[5], 90, 80, 72, 72);
         drawText('XamFix', 182, 134, 52, 'white', 700);
+        const urlLabel = 'xamfix.pages.dev';
+        ctx.font = '700 31px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif';
+        const pillPadX = 28;
+        const pillW = ctx.measureText(urlLabel).width + pillPadX * 2;
+        const pillX = W - 90 - pillW;
         ctx.save();
         ctx.fillStyle = 'rgba(117, 239, 201, 0.14)';
         ctx.strokeStyle = 'rgba(117, 239, 201, 0.55)';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.roundRect(1450, 84, 380, 58, 29);
+        ctx.roundRect(pillX, 84, pillW, 56, 28);
         ctx.fill();
         ctx.stroke();
         ctx.restore();
-        drawText('xamfix.pages.dev', 1485, 124, 31, MINT, 700, 320);
+        drawText(urlLabel, pillX + pillPadX, 123, 31, MINT, 700, pillW);
         drawText('xamfix.pages.dev · 100% Browser Processed · Ad-Free', 90, 865, 30, MINT, 600, 680);
 
         ctx.save();
