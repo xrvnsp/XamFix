@@ -270,7 +270,7 @@
     .pill.purple { background: rgba(167, 139, 250, 0.16); color: var(--purple); }
     .empty-state { text-align: center; padding: 28px; color: var(--muted); font-size: 0.86rem; }
   </style>
-</head>
+<link rel="stylesheet" href="/admin/regions.css"></head>
 <body>
 
   <!-- Auth Gate -->
@@ -393,20 +393,34 @@
         </div>
       </div>
 
-      <div class="panel" style="margin:20px 0">
-        <div class="panel-title">India · visits by state and union territory
+      <section class="panel geo" id="india" aria-label="India visitor map">
+        <div class="geo-head">
+          <h2>Visits across India</h2>
           <select id="region-scope" aria-label="Map audience">
             <option value="funding">Research Funding</option><option value="all">All XamFix</option>
           </select>
         </div>
         <p id="region-meta"></p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin:16px 0">
-          <div id="region-map" style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px;font:clamp(10px,1.3vw,14px) monospace;overflow:auto"></div>
-          <div id="region-ranking" class="bar-list" style="max-height:410px;overflow:auto"></div>
+        <div class="geo-grid">
+          <div class="geo-canvas">
+            <div class="geo-tools">
+              <button id="geo-in" aria-label="Zoom in">+</button>
+              <button id="geo-out" aria-label="Zoom out">−</button>
+              <button id="geo-reset">Reset</button>
+            </div>
+            <svg id="region-map" aria-label="India visits by state and territory" role="group"><g></g></svg>
+            <div id="geo-tip" hidden></div>
+            <div id="geo-scale"></div>
+          </div>
+          <div class="geo-side">
+            <div id="geo-summary" aria-live="polite"></div>
+            <input type="search" id="geo-find" aria-label="Search states and territories" placeholder="Find a state or territory">
+            <div id="region-ranking" aria-label="Visits ranked by region"></div>
+          </div>
         </div>
         <p id="funding-votes"></p>
-        <small>Approximate network location · schematic tiles · darker tiles have fewer visits. Counts reflect the selected window.</small>
-      </div>
+        <small>Approximate network location · Page views for the selected period · <a href="/admin/india-map-LICENSE.txt">Map credits</a></small>
+      </section>
       <div class="panels-grid">
         <div class="panel">
           <div class="panel-title"><span>🩺 Top Exams Selected &amp; Downloaded</span></div>
@@ -616,7 +630,7 @@
     </section>
   </div>
 
-  <script src="/admin/regions.js"></script><script>
+  <script src="/admin/india-paths.js"></script><script src="/admin/regions.js"></script><script>
     const PROJECT_ID = 'xamfix-analytics';
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
@@ -970,6 +984,7 @@
     function unlockDashboard() {
       document.getElementById('auth-modal').style.display = 'none';
       document.getElementById('admin-app').style.display = 'block';
+      if(location.hash==='#india') document.getElementById('india').scrollIntoView();
       renderPresetsTable();
       loadTelemetry(true);
       if (pollTimer) clearInterval(pollTimer);

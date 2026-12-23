@@ -1,16 +1,3 @@
-// Approximate placement keeps counts readable even for small territories.
-const tiles = [
-  '- - - JK LA',
-  '- - PB HP',
-  '- - CH HR UT',
-  '- RJ - DL UP - - SK - AR',
-  'GJ - MP - - BR - AS NL',
-  'DH MH - CG JH WB ML MN',
-  '- GA KA TG OD - TR MZ',
-  '- - - AP',
-  '- - KL TN PY - - AN',
-  '- LD',
-];
 const names = {
   JK: 'Jammu and Kashmir',
   LA: 'Ladakh',
@@ -49,11 +36,161 @@ const names = {
   AN: 'Andaman and Nicobar Islands',
   LD: 'Lakshadweep',
 };
+
+const geo = (id) => document.getElementById(id);
+const mapSvg = geo('region-map');
+const mapGroup = mapSvg.querySelector('g');
+const number = (n) => n.toLocaleString('en-IN');
+const colors = [
+  '#203839',
+  '#144d59',
+  '#116d7a',
+  '#129d99',
+  '#39cca6',
+  '#adffbd',
+];
+let selected = '',
+  zoom = 1,
+  rows = [],
+  total = 0;
+const frame = { x: -12, y: -12, width: 789, height: 816 };
+const shapes = new Map();
+
+function fitMap() {
+  const box = selected ? shapes.get(selected).getBBox() : frame;
+  const w = frame.width / zoom,
+    h = frame.height / zoom;
+  const center = (min, size, start, length, visible) =>
+    Math.max(
+      min,
+      Math.min(min + size - visible, start + (length - visible) / 2),
+    );
+  const x = center(frame.x, frame.width, box.x, box.width, w);
+  const y = center(frame.y, frame.height, box.y, box.height, h);
+  mapSvg.setAttribute('viewBox', [x, y, w, h].join(' '));
+  geo('geo-in').disabled = zoom >= 6;
+  geo('geo-out').disabled = zoom <= 1;
+}
+function choose(code) {
+  selected = selected === code ? '' : code;
+  if (!selected) zoom = 1;
+  fitMap();
+  highlight();
+}
+function highlight() {
+  const row = rows.find((r) => r.code === selected);
+  const share =
+    total && row
+      ? ((row.count * 100) / total).toLocaleString('en-IN', {
+          maximumFractionDigits: 1,
+        })
+      : 0;
+  geo('geo-summary').innerHTML = row
+    ? '<strong>' +
+      row.name +
+      '</strong><b>' +
+      number(row.count) +
+      '</b> ' +
+      (row.count === 1 ? 'visit' : 'visits') +
+      ' · ' +
+      share +
+      '% of mapped visits'
+    : '<strong>India</strong><b>' +
+      number(total) +
+      '</b> mapped ' +
+      (total === 1 ? 'visit' : 'visits') +
+      ' · ' +
+      rows.filter((r) => r.count).length +
+      ' of 36 regions';
+  for (const [code, path] of shapes)
+    path.setAttribute('aria-pressed', String(selected === code));
+  if (selected && document.activeElement !== shapes.get(selected))
+    mapGroup.append(shapes.get(selected));
+  for (const button of geo('region-ranking').querySelectorAll('button'))
+    button.setAttribute(
+      'aria-pressed',
+      String(button.dataset.code === selected),
+    );
+}
+function rank() {
+  const query = geo('geo-find').value.toLowerCase().trim();
+  const list = geo('region-ranking');
+  const current = document.activeElement?.dataset.code;
+  const scroll = list.scrollTop;
+  list.replaceChildren();
+  for (const r of rows) {
+    if (!(r.name + ' ' + r.code).toLowerCase().includes(query)) continue;
+    const button = document.createElement('button');
+    button.dataset.code = r.code;
+    button.innerHTML =
+      '<span>' +
+      r.name +
+      '</span><b>' +
+      number(r.count) +
+      '</b><i><em></em></i>';
+    const bar = button.querySelector('em');
+    bar.style.width = (100 * r.count) / (rows[0].count || 1) + '%';
+    bar.style.background = r.color;
+    button.onclick = () => choose(r.code);
+    button.onpointerenter = () => shapes.get(r.code).classList.add('peek');
+    button.onpointerleave = () => shapes.get(r.code).classList.remove('peek');
+    list.append(button);
+    if (current === r.code) button.focus({ preventScroll: true });
+  }
+  if (!list.children.length) list.textContent = 'No matching regions';
+  list.scrollTop = scroll;
+  highlight();
+}
+const tip = geo('geo-tip');
+for (const [code, d] of Object.entries(window.indiaPaths)) {
+  const path = document.createElementNS(mapSvg.namespaceURI, 'path');
+  path.setAttribute('d', d);
+  path.setAttribute('role', 'button');
+  path.setAttribute('tabindex', '0');
+  path.onclick = () => choose(code);
+  path.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      choose(code);
+    }
+  };
+  path.onpointermove = (e) => {
+    if (e.pointerType === 'touch') return;
+    const rect = mapSvg.parentElement.getBoundingClientRect();
+    tip.textContent = path.getAttribute('aria-label');
+    tip.hidden = false;
+    tip.style.left =
+      Math.max(
+        0,
+        Math.min(rect.width - tip.offsetWidth, e.clientX - rect.left + 12),
+      ) + 'px';
+    tip.style.top =
+      Math.max(0, e.clientY - rect.top - tip.offsetHeight - 10) + 'px';
+  };
+  path.onpointerleave = () => (tip.hidden = true);
+  mapGroup.append(path);
+  shapes.set(code, path);
+}
+geo('geo-find').oninput = rank;
+geo('geo-in').onclick = () => {
+  zoom = Math.min(6, zoom * 1.5);
+  fitMap();
+};
+geo('geo-out').onclick = () => {
+  zoom = Math.max(1, zoom / 1.5);
+  fitMap();
+};
+geo('geo-reset').onclick = () => {
+  selected = '';
+  zoom = 1;
+  geo('geo-find').value = '';
+  rank();
+  fitMap();
+};
+
 window.renderRegions = function renderRegions(events) {
   const funding = events.filter((e) => e.mode === 'funding');
-  const votes = (type) =>
-    funding.filter((e) => e.eventType === 'funding_' + type).length;
-  const scope = document.getElementById('region-scope');
+  const scope = geo('region-scope');
   scope.onchange = () => renderRegions(events);
   const views = (scope.value === 'all' ? events : funding).filter(
     (e) => e.eventType === 'page_view',
@@ -68,19 +205,54 @@ window.renderRegions = function renderRegions(events) {
       Object.hasOwn(names, code) || code === 'outside' ? code : 'unknown';
     counts.set(key, (counts.get(key) || 0) + 1);
   }
-  const rows = Object.entries(names)
-    .map(([code, name]) => ({ name, code, count: counts.get(code) || 0 }))
-    .filter((row) => row.count)
-    .sort((a, b) => b.count - a.count);
-  const max = rows[0]?.count || 1;
-  document.getElementById('region-meta').textContent =
-    views.length +
-    ' visits · ' +
-    (counts.get('outside') || 0) +
+  rows = Object.entries(names)
+    .map(([code, name]) => ({ code, name, count: counts.get(code) || 0 }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  total = rows.reduce((sum, row) => sum + row.count, 0);
+  const max = rows[0].count;
+  // A square-root scale keeps low-traffic states distinguishable.
+  const ends = [
+    ...new Set([0, 1, 2, 3, 4, 5].map((i) => Math.ceil(max * (i / 5) ** 2))),
+  ];
+  const shade = (i) =>
+    i === 0 ? colors[0] : colors[Math.ceil((i * 5) / (ends.length - 1))];
+  geo('geo-scale').innerHTML =
+    ends
+      .map((end, i) => {
+        const start = i ? ends[i - 1] + 1 : 0;
+        return (
+          '<span><i style="background:' +
+          shade(i) +
+          '"></i>' +
+          number(start) +
+          (end > start ? '–' + number(end) : '') +
+          '</span>'
+        );
+      })
+      .join('') + ' visits';
+  for (const r of rows) {
+    const path = shapes.get(r.code);
+    r.color = shade(ends.findIndex((end) => r.count <= end));
+    path.setAttribute('fill', r.color);
+    path.setAttribute(
+      'aria-label',
+      r.name + ' · ' + number(r.count) + (r.count === 1 ? ' visit' : ' visits'),
+    );
+    path.classList.remove('peek');
+  }
+  fitMap();
+  rank();
+  geo('region-meta').textContent =
+    number(views.length) +
+    (views.length === 1 ? ' total visit' : ' total visits') +
+    ' · ' +
+    number(counts.get('outside') || 0) +
     ' outside India · ' +
-    (counts.get('unknown') || 0) +
+    number(counts.get('unknown') || 0) +
     ' unknown or historical';
-  document.getElementById('funding-votes').textContent =
+  const votes = (type) =>
+    funding.filter((e) => e.eventType === 'funding_' + type).length;
+  geo('funding-votes').textContent =
     'Funding feedback · ' +
     votes('helpful') +
     ' helpful · ' +
@@ -88,30 +260,4 @@ window.renderRegions = function renderRegions(events) {
     ' want more grants · ' +
     votes('incorrect') +
     ' flagged information';
-  const map = document.getElementById('region-map');
-  map.replaceChildren();
-  tiles.forEach((line, y) =>
-    line.split(' ').forEach((code, x) => {
-      if (code === '-') return;
-      const n = counts.get(code) || 0;
-      const cell = document.createElement('div');
-      cell.style.cssText =
-        'grid-area:' +
-        (y + 1) +
-        ' / ' +
-        (x + 1) +
-        ';border-radius:6px;text-align:center;padding:5px 0;background:rgba(45,212,191,' +
-        (n ? 0.18 + (0.44 * n) / max : 0.045) +
-        ')';
-      cell.title = names[code] + ' · ' + n;
-      cell.setAttribute('aria-label', cell.title);
-      cell.append(
-        code,
-        document.createElement('br'),
-        n.toLocaleString('en-IN'),
-      );
-      map.append(cell);
-    }),
-  );
-  renderBarList('region-ranking', rows, 'cyan', 36);
 };
