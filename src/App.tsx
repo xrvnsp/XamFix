@@ -159,7 +159,7 @@ function getInitialNavState(): InitialNavState {
       return {
         coreId: resolvedCore,
         examId: savedExamId,
-        showOnboarding: false,
+        showOnboarding: params.has('choose'),
         onboardingCore: null,
       };
     }
@@ -420,6 +420,7 @@ export function App() {
       const url = new URL(window.location.href);
       url.searchParams.set('exam', examId);
       url.searchParams.delete('core');
+      url.searchParams.delete('choose');
       window.history.replaceState({}, '', url.toString());
     } catch {
       // ignore storage/history restrictions
@@ -935,7 +936,10 @@ export function App() {
         ) : showOnboarding ? (
           <OnboardingPicker
             selectedCoreId={onboardingCore}
-            onSelectCore={(coreId) => setOnboardingCore(coreId)}
+            onSelectCore={(coreId) => {
+              if (coreId === 'research-funding') window.location.assign('/research-funding/');
+              else setOnboardingCore(coreId);
+            }}
             onBackToCores={() => setOnboardingCore(null)}
             onSelectExam={(coreId, examId) => handleSelectExam(examId, coreId)}
             canDismiss={hasCompletedSetup}

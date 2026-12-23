@@ -1,11 +1,15 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.tsx'
+import { lazy, Suspense } from 'react'
+
+const App = location.pathname.startsWith('/research-funding') || new URLSearchParams(location.search).get('core') === 'research-funding'
+  ? lazy(() => import('./funding/Funding'))
+  : lazy(() => import('./App'))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Suspense fallback={<p>Loading XamFix…</p>}><App /></Suspense>
   </StrictMode>,
 )
 

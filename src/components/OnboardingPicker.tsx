@@ -18,9 +18,17 @@ import {
 } from '../data/exams';
 import { PrivacyStamp } from './PrivacyStamp';
 
+type CoreId = ExamCoreId | 'research-funding';
+const destinations = [...EXAM_CORES, {
+  id: 'research-funding' as const,
+  label: 'Research Funding',
+  tagline: 'Find grants and track deadlines',
+  examples: 'ICMR, ANRF, IndiaAI–NCG, IADR',
+}];
+
 interface OnboardingPickerProps {
   selectedCoreId: ExamCoreId | null;
-  onSelectCore: (coreId: ExamCoreId) => void;
+  onSelectCore: (coreId: CoreId) => void;
   onBackToCores: () => void;
   onSelectExam: (coreId: ExamCoreId, examId: string) => void;
   canDismiss?: boolean;
@@ -29,9 +37,10 @@ interface OnboardingPickerProps {
 }
 
 const CORE_ICON_CONFIG: Record<
-  ExamCoreId,
+  CoreId,
   { notoCode: string; fallback: React.ReactNode }
 > = {
+  'research-funding': { notoCode: '1f52c', fallback: <span>🔬</span> },
   medical: {
     notoCode: '1fa7a',
     fallback: <Stethoscope className="w-5 h-5" />,
@@ -54,7 +63,7 @@ const CORE_ICON_CONFIG: Record<
   },
 };
 
-const NotoCoreIcon: React.FC<{ coreId: ExamCoreId }> = ({ coreId }) => {
+const NotoCoreIcon: React.FC<{ coreId: CoreId }> = ({ coreId }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const { notoCode, fallback } = CORE_ICON_CONFIG[coreId];
   const src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${notoCode}/512.webp`;
@@ -130,12 +139,12 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
               <h2 className="text-[28px] sm:text-[40px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.022em] leading-[1.1]">
                 {activeCore
                   ? `Select your ${activeCore.label} exam.`
-                  : 'Which stream are you applying for?'}
+                  : 'What would you like to do?'}
               </h2>
               <p className="text-[17px] text-[#7a7a7a] dark:text-[#cccccc] mt-2 leading-[1.47] tracking-[-0.374px]">
                 {activeCore
                   ? 'Choose an exam to load exact photo, signature, and thumb dimensions and KB caps.'
-                  : 'Skip 5 websites. One studio for every exam upload — pick your track below.'}
+                  : 'Prepare exam documents or explore research funding.'}
               </p>
             </div>
 
@@ -179,14 +188,12 @@ export const OnboardingPicker: React.FC<OnboardingPickerProps> = ({
         <div className="p-6 sm:p-10 space-y-6">
           {!activeCore ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {EXAM_CORES.map((core) => (
+              {destinations.map((core) => (
                 <button
                   key={core.id}
                   type="button"
                   onClick={() => onSelectCore(core.id)}
-                  className={`rounded-[18px] border border-[#e0e0e0] dark:border-white/10 bg-[var(--xf-subtle)] hover:border-[var(--xf-focus)] text-left p-5 flex items-start gap-4 active:scale-[0.98] transition-all cursor-pointer group ${
-                    core.id === 'custom' ? 'sm:col-span-2' : ''
-                  }`}
+                  className={`rounded-[18px] border border-[#e0e0e0] dark:border-white/10 bg-[var(--xf-subtle)] hover:border-[var(--xf-focus)] text-left p-5 flex items-start gap-4 active:scale-[0.98] transition-all cursor-pointer group`}
                 >
                   <div className="w-11 h-11 rounded-full bg-[var(--xf-card)] text-[var(--xf-accent)] border border-[#e0e0e0] dark:border-white/15 flex items-center justify-center shrink-0">
                     <NotoCoreIcon coreId={core.id} />

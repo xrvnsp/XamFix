@@ -83,3 +83,15 @@ npm run dev
 ```bash
 npm run build
 ```
+
+## Research Funding
+
+Open the sixth onboarding card or use `/?core=research-funding`. Link to a scheme with `&grant=icmr-anveshan-small`, filter with `&agency=icmr`, or open the local tracker with `&view=saved`. Notes and stages live in browser storage and are excluded from shared links. Export a JSON backup before clearing site data. Imports merge records by grant ID.
+
+Update `src/funding/catalogue.ts` for each circular. Keep IDs stable per call, add new IDs for new rounds, and retain expired entries for saved records. Amount filters use lakh ranges. Dates use YYYY-MM-DD and agency-local cutoffs. The current IADR cutoff uses EST in December and Indian calls use IST. Leave unknown cutoffs unset. Check agency notices for extensions before publishing, then update the review date in Funding.tsx. There is no live feed.
+
+Run `node --experimental-strip-types --test tests/funding.test.mjs` on Node 22.13+.
+
+### Feedback preview and regional analytics
+
+Use `/research-funding/` for the standalone page. Feedback is a choice of three responses. The admin dashboard shows response counts, a numbered India tile map and state rankings for funding visits or all visits. The Cloudflare Pages function at `/api/region` returns coarse geography only. Page views exclude URL parameters. Unknown and international traffic are shown separately. Counts represent page loads and responses, not unique individuals. Production telemetry requires the existing Firestore analytics_events collection to accept the new fields and event names.

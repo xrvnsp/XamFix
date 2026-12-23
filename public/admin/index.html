@@ -393,6 +393,20 @@
         </div>
       </div>
 
+      <div class="panel" style="margin:20px 0">
+        <div class="panel-title">India · visits by state and union territory
+          <select id="region-scope" aria-label="Map audience">
+            <option value="funding">Research Funding</option><option value="all">All XamFix</option>
+          </select>
+        </div>
+        <p id="region-meta"></p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin:16px 0">
+          <div id="region-map" style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px;font:clamp(10px,1.3vw,14px) monospace;overflow:auto"></div>
+          <div id="region-ranking" class="bar-list" style="max-height:410px;overflow:auto"></div>
+        </div>
+        <p id="funding-votes"></p>
+        <small>Approximate network location · schematic tiles · darker tiles have fewer visits. Counts reflect the selected window.</small>
+      </div>
       <div class="panels-grid">
         <div class="panel">
           <div class="panel-title"><span>🩺 Top Exams Selected &amp; Downloaded</span></div>
@@ -602,7 +616,7 @@
     </section>
   </div>
 
-  <script>
+  <script src="/admin/regions.js"></script><script>
     const PROJECT_ID = 'xamfix-analytics';
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
@@ -718,7 +732,7 @@
         .sort((a, b) => b.count - a.count);
     }
 
-    function renderBarList(elId, rows, colorClass = '') {
+    function renderBarList(elId, rows, colorClass = '', limit = 7) {
       const el = document.getElementById(elId);
       if (!rows.length) {
         el.innerHTML = '<div class="empty-state">No data in this window yet.</div>';
@@ -726,7 +740,7 @@
       }
       const max = Math.max(1, rows[0].count);
       el.innerHTML = rows
-        .slice(0, 7)
+        .slice(0, limit)
         .map(
           (r) => `
           <div class="bar-row">
@@ -808,13 +822,29 @@
       }
     }
 
+    async function loadEventPages() {
+      const documents = [];
+      const cutoff = getWindowCutoffMs(document.getElementById('window-select').value);
+      const params = new URLSearchParams({pageSize:'500',orderBy:'timestamp desc'});
+      do {
+        const response = await fetch(FIRESTORE_BASE+'/analytics_events?'+params);
+        if(!response.ok) throw Error('Unable to fetch events');
+        const page = await response.json();
+        documents.push(...(page.documents || []));
+        const oldest = readField(documents.at(-1)?.fields || {}, 'timestamp');
+        if(!page.nextPageToken || (oldest && Date.parse(oldest)<cutoff)) break;
+        params.set('pageToken',page.nextPageToken);
+      } while(true);
+      return {documents};
+    }
+
     async function loadTelemetry(triggerSummary = false) {
       try {
         const [evRes, sesRes] = await Promise.all([
-          fetch(`${FIRESTORE_BASE}/analytics_events?pageSize=300`),
+          loadEventPages(),
           fetch(`${FIRESTORE_BASE}/active_sessions?pageSize=100`),
         ]);
-        const evJson = await evRes.json();
+        const evJson = evRes;
         const sesJson = await sesRes.json();
 
         const rawEvents = (evJson.documents || []).map((d) => {
@@ -829,6 +859,7 @@
             source: readField(f, 'source'),
             examName: readField(f, 'examName'),
             examId: readField(f, 'examId'),
+            region: readField(f, 'region'),
             mode: readField(f, 'mode'),
             ts: tsStr ? new Date(tsStr).getTime() : 0,
           };
@@ -882,6 +913,7 @@
         const topSources = countBy(winEvents, (e) => e.source || 'Direct');
         const topDevices = countBy(winEvents, (e) => `${e.device || 'Unknown'} · ${e.browser || 'Browser'}`);
 
+        renderRegions(winEvents);
         renderBarList('chart-exams', topExams);
         renderBarList('chart-sources', topSources, 'cyan');
         renderBarList('chart-devices', topDevices, 'purple');

@@ -3,6 +3,9 @@ const FIRESTORE_BASE =
 
 export type XamFixEventType =
   | 'page_view'
+  | 'funding_helpful'
+  | 'funding_more_grants'
+  | 'funding_incorrect'
   | 'exam_select'
   | 'download_single'
   | 'download_kit_zip'
@@ -92,7 +95,16 @@ function toFsFields(obj: Record<string, string | number | undefined>): Record<st
   return fields;
 }
 
-export function trackXamFixEvent(
+async function region() {
+  try {
+    const response = await fetch('/api/region', { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+    return (await response.json()).region || 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+export async function trackXamFixEvent(
   eventType: XamFixEventType,
   meta: {
     examId?: string;
@@ -101,9 +113,9 @@ export function trackXamFixEvent(
     slotKind?: string;
     mode?: string;
   } = {}
-): void {
-  if (typeof window === 'undefined' || window.location.pathname.startsWith('/admin')) return;
-  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return;
+): Promise<boolean> {
+  if (typeof window === 'undefined' || window.location.pathname.startsWith('/admin')) return false;
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return false;
 
   const sessionId = getSessionId();
   const payload = {
@@ -119,18 +131,17 @@ export function trackXamFixEvent(
       coreId: meta.coreId,
       slotKind: meta.slotKind,
       mode: meta.mode,
-      page: window.location.pathname + window.location.search,
+      page: window.location.pathname,
+      region: eventType === 'page_view' ? await region() : undefined,
     }),
   };
 
-  fetch(`${FIRESTORE_BASE}/analytics_events`, {
+  return fetch(`${FIRESTORE_BASE}/analytics_events`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
     keepalive: true,
-  }).catch(() => {
-    // non-blocking telemetry
-  });
+  }).then(response => response.ok).catch(() => false);
 }
 
 export function startXamFixSessionHeartbeat(getContext: () => { examName: string; mode: string }): () => void {

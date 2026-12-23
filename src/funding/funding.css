@@ -1,0 +1,152 @@
+.funding {
+  min-height: 100vh;
+  background: var(--xf-canvas);
+  color: #202029;
+  font-size: 15px;
+}
+.dark .funding {
+  color: #fafafa;
+  color-scheme: dark;
+}
+.funding main {
+  max-width: 1140px;
+  margin: auto;
+  padding: 20px clamp(14px, 4vw, 42px);
+}
+.funding :is(button, a, select, input, textarea) {
+  border: 1px solid color-mix(in srgb, currentColor 17%, transparent);
+  background: var(--xf-card);
+  padding: 9px 13px;
+  border-radius: 13px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 14px;
+}
+.funding :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.funding :is(button, a):hover {
+  border-color: var(--xf-focus);
+}
+.funding :is(.primary, nav button[aria-pressed='true']) {
+  background: var(--xf-primary);
+  color: var(--xf-on-primary);
+}
+.funding h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(23px, 5vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  margin: 34px 0 10px;
+}
+.funding :is(strong, h1 svg, article button[aria-pressed='true']) {
+  color: var(--xf-accent);
+}
+.funding nav,
+.funding .filters,
+.funding .cards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.funding nav {
+  margin: 24px 0;
+}
+.funding nav button {
+  flex-direction: column;
+  padding: 14px 4px;
+}
+.funding nav b {
+  font-size: 24px;
+}
+.funding .filters input {
+  grid-column: 1/-1;
+  padding: 14px;
+}
+.funding .cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.funding article {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  background: var(--xf-card);
+  border-radius: 22px;
+  padding: clamp(16px, 3vw, 28px);
+  box-shadow: 0 4px 22px #00000009;
+}
+.funding h2 {
+  font-size: 22px;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+  line-height: 1.22;
+}
+.funding h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.funding .badge,
+.funding .tag {
+  border-radius: 20px;
+  background: var(--xf-chip);
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.funding .badge[data-state='Open'] {
+  background: #dcfce7;
+  color: #126134;
+}
+.funding .badge[data-state^='Closing'] {
+  background: #ffedd5;
+  color: #903900;
+}
+.funding .detail {
+  margin: 20px auto;
+  max-width: 800px;
+}
+.funding hr {
+  opacity: 0.15;
+}
+.funding .compact {
+  grid-template-columns: 1fr;
+}
+.funding .compact article {
+  gap: 8px;
+  padding: 16px;
+}
+.funding footer {
+  margin: 32px 0;
+  opacity: 0.78;
+  font-size: 13px;
+}
+@media (max-width: 940px) {
+  .funding nav,
+  .funding .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .funding .cards {
+    grid-template-columns: 1fr;
+  }
+  .funding .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .funding nav {
+    gap: 6px;
+  }
+  .funding nav button {
+    font-size: 12px;
+  }
+  .funding label {
+    min-width: 0;
+  }
+}
