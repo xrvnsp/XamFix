@@ -55,9 +55,28 @@ let selected = '',
   total = 0;
 const frame = { x: -12, y: -12, width: 789, height: 816 };
 const shapes = new Map();
+// The combined bounds include Yanam and Karaikal. Anchor on the city
+// polygon in india-paths.js instead of centring over the Bay of Bengal.
+const city = { x: 303, y: 658, width: 0, height: 0 };
+const marker = document.createElementNS(mapSvg.namespaceURI, 'g');
+marker.setAttribute('aria-hidden', 'true');
+marker.style.cursor = 'pointer';
+marker.onclick = () => choose('PY');
+marker.innerHTML =
+  '<title>Puducherry (Pondicherry)</title><circle r="6" stroke="white" stroke-width="2"/><g pointer-events="none"><line x1="7" x2="25" stroke="white"/><rect x="24" y="-15" width="125" height="30" rx="7" fill="#102521"/><text x="34" y="6" fill="white" font-size="17">Puducherry</text></g>';
+mapSvg.append(marker);
 
 function fitMap() {
-  const box = selected ? shapes.get(selected).getBBox() : frame;
+  marker.setAttribute(
+    'transform',
+    'translate(' + city.x + ' ' + city.y + ') scale(' + 1 / zoom + ')',
+  );
+  const box =
+    selected === 'PY'
+      ? city
+      : selected
+        ? shapes.get(selected).getBBox()
+        : frame;
   const w = frame.width / zoom,
     h = frame.height / zoom;
   const center = (min, size, start, length, visible) =>
@@ -104,6 +123,10 @@ function highlight() {
       ' of 36 regions';
   for (const [code, path] of shapes)
     path.setAttribute('aria-pressed', String(selected === code));
+  marker.querySelector('g').style.display = selected === 'PY' ? '' : 'none';
+  marker
+    .querySelector('circle')
+    .setAttribute('fill', shapes.get('PY').getAttribute('fill') || colors[0]);
   if (selected && document.activeElement !== shapes.get(selected))
     mapGroup.append(shapes.get(selected));
   for (const button of geo('region-ranking').querySelectorAll('button'))
@@ -119,7 +142,12 @@ function rank() {
   const scroll = list.scrollTop;
   list.replaceChildren();
   for (const r of rows) {
-    if (!(r.name + ' ' + r.code).toLowerCase().includes(query)) continue;
+    if (
+      !(r.name + ' ' + r.code + (r.code === 'PY' ? ' Pondicherry' : ''))
+        .toLowerCase()
+        .includes(query)
+    )
+      continue;
     const button = document.createElement('button');
     button.dataset.code = r.code;
     button.innerHTML =
