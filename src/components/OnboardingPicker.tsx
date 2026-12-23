@@ -40,7 +40,7 @@ const CORE_ICON_CONFIG: Record<
   CoreId,
   { notoCode: string; fallback: React.ReactNode }
 > = {
-  'research-funding': { notoCode: '1f52c', fallback: <span>🔬</span> },
+  'research-funding': { notoCode: '1f4a1', fallback: <span>💡</span> },
   medical: {
     notoCode: '1fa7a',
     fallback: <Stethoscope className="w-5 h-5" />,

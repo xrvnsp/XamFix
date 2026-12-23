@@ -4,7 +4,6 @@ import {
   Bookmark,
   Moon,
   Sun,
-  Microscope,
   ArrowUpRight,
   LayoutGrid,
   List,
@@ -61,6 +60,7 @@ export default function Funding() {
       coreId: 'research-funding',
     });
   }, []);
+  const [iconFailed, setIconFailed] = useState(false);
   const [dark, toggle] = useState(() => read('xamfix_theme') !== 'light');
   const [params, set] = useState(() => new URLSearchParams(location.search));
   const [now, tick] = useState(Date.now);
@@ -396,7 +396,16 @@ export default function Funding() {
           </button>
         </header>
         <h1>
-          <Microscope size={34} />
+          {iconFailed ? (
+            <span aria-hidden="true">💡</span>
+          ) : (
+            <img
+              src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4a1/512.webp"
+              alt=""
+              className="size-9 sm:size-11 shrink-0 object-contain"
+              onError={() => setIconFailed(true)}
+            />
+          )}
           Research Funding
         </h1>
         {warning && <p role="alert">{warning}</p>}
