@@ -17,7 +17,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   // Cache-first for heavy static assets (MediaPipe WASM/model, tour PNGs, hashed JS/CSS)
   const isHeavyStatic =

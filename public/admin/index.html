@@ -270,7 +270,7 @@
     .pill.purple { background: rgba(167, 139, 250, 0.16); color: var(--purple); }
     .empty-state { text-align: center; padding: 28px; color: var(--muted); font-size: 0.86rem; }
   </style>
-<link rel="stylesheet" href="/admin/regions.css"></head>
+<link rel="stylesheet" href="/admin/regions.css"><link rel="stylesheet" href="/admin/feedback.css"></head>
 <body>
 
   <!-- Auth Gate -->
@@ -337,6 +337,7 @@
 
     <nav class="admin-nav">
       <button type="button" class="nav-tab active" data-tab="analytics" onclick="switchTab('analytics')">📊 Real-Time Analytics</button>
+      <button type="button" class="nav-tab" data-tab="feedback" onclick="switchTab('feedback')">Research Funding Feedback</button>
       <button type="button" class="nav-tab" data-tab="logs" onclick="switchTab('logs')">🧾 Live Sessions &amp; Audit Log</button>
       <button type="button" class="nav-tab" data-tab="presets" onclick="switchTab('presets')">🩺 Exam Share Links</button>
       <button type="button" class="nav-tab" data-tab="video" onclick="switchTab('video')">🎬 Promo Video Exporter</button>
@@ -437,6 +438,44 @@
       </div>
     </section>
 
+    <section id="tab-feedback" style="display:none">
+      <div class="fb-heading">
+        <h2>Research Funding feedback</h2>
+        <select id="fb-period" aria-label="Feedback period">
+          <option value="24h">Last 24 hours</option><option value="7d" selected>Last 7 days</option><option value="all">All time</option>
+        </select>
+        <select id="fb-grant" aria-label="Feedback subject"><option value="">All grants and directory</option></select>
+        <button type="button" class="btn-chip" onclick="fundingPanel.resetComments();loadTelemetry()">Refresh</button>
+      </div>
+      <p id="fb-status" role="status">Loading responses…</p>
+      <div id="fb-cards"></div>
+      <div class="fb-grid">
+        <section class="panel"><h3>Satisfaction &amp; breakdown</h3><div id="fb-ring"></div><div id="fb-legend"></div><p>Helpful responses divided by all responses.</p></section>
+        <section class="panel"><h3>Daily responses · IST</h3><div id="fb-trend"></div><p id="fb-day"></p></section>
+      </div>
+      <div class="fb-grid">
+        <section class="panel"><h3>States and territories</h3><div id="fb-states"></div></section>
+        <section class="panel"><h3>Directory and grants</h3><div id="fb-subjects"></div></section>
+      </div>
+      <section class="panel">
+        <h3>Private comments and suggestions</h3>
+        <form id="fb-access" class="fb-heading">
+          <input id="fb-key" type="password" placeholder="Private comments key" aria-label="Private comments key" autocomplete="off" required>
+          <button type="submit" class="btn-chip">Unlock comments</button>
+        </form>
+        <div id="fb-comments-controls" class="fb-heading" hidden>
+          <select id="fb-vote" aria-label="Filter comments by response">
+            <option value="">All responses</option>
+            <option value="helpful">Helpful</option>
+            <option value="more_grants">More grants requested</option>
+            <option value="incorrect">Information flagged</option>
+          </select>
+          <button type="button" id="fb-lock" class="btn-chip" hidden>Lock comments</button>
+        </div>
+        <p role="status" id="fb-message"></p>
+        <div id="fb-comments"></div><button type="button" id="fb-more" class="btn-chip" hidden>Load older comments</button>
+      </section>
+    </section>
     <!-- Tab 2: Live Audit Log -->
     <section id="tab-logs" style="display:none;">
       <div class="panel">
@@ -630,7 +669,7 @@
     </section>
   </div>
 
-  <script src="/admin/india-paths.js"></script><script src="/admin/regions.js"></script><script>
+  <script src="/admin/india-paths.js"></script><script src="/admin/regions.js"></script><script src="/admin/feedback.js"></script><script>
     const PROJECT_ID = 'xamfix-analytics';
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
@@ -704,6 +743,7 @@
     }
 
     function handleLogout() {
+      fundingPanel.lock();
       localStorage.removeItem('xamfix_admin_auth');
       sessionStorage.removeItem('xamfix_admin_auth');
       if (pollTimer) clearInterval(pollTimer);
@@ -712,6 +752,9 @@
     }
 
     function switchTab(tab) {
+      document.getElementById('tab-feedback').style.display = tab === 'feedback' ? 'block' : 'none';
+      if (tab !== 'feedback') fundingPanel.lock();
+      if (tab === 'feedback' || location.hash === '#feedback') history.replaceState(null,'',tab==='feedback'?'#feedback':location.pathname);
       document.querySelectorAll('.nav-tab').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
       });
@@ -852,12 +895,23 @@
       return {documents};
     }
 
+    let feedbackPeriod = '7d';
+    for(const id of ['window-select','fb-period']) document.getElementById(id).onchange=e=>{
+      feedbackPeriod=e.target.value;
+      document.getElementById('window-select').value=feedbackPeriod;
+      document.getElementById('fb-period').value=feedbackPeriod;
+      fundingPanel.resetComments();
+      loadTelemetry(true);
+    };
     async function loadTelemetry(triggerSummary = false) {
+      const period=feedbackPeriod;
+      const feedbackRequest=fundingPanel.load(period);
       try {
         const [evRes, sesRes] = await Promise.all([
           loadEventPages(),
           fetch(`${FIRESTORE_BASE}/active_sessions?pageSize=100`),
         ]);
+        if(period!==feedbackPeriod)return;
         const evJson = evRes;
         const sesJson = await sesRes.json();
 
@@ -927,7 +981,10 @@
         const topSources = countBy(winEvents, (e) => e.source || 'Direct');
         const topDevices = countBy(winEvents, (e) => `${e.device || 'Unknown'} · ${e.browser || 'Browser'}`);
 
+        const feedback=await feedbackRequest;
+        if(period!==feedbackPeriod)return;
         renderRegions(winEvents);
+        fundingPanel.render(feedback,winEvents,period);
         renderBarList('chart-exams', topExams);
         renderBarList('chart-sources', topSources, 'cyan');
         renderBarList('chart-devices', topDevices, 'purple');
@@ -954,6 +1011,7 @@
           generateAiSummary(false);
         }
       } catch (err) {
+        if(period===feedbackPeriod) fundingPanel.render(await feedbackRequest,[],period,true);
         document.getElementById('ai-summary-text').textContent =
           'Hi sp! Could not reach Firestore telemetry right now.';
       }
@@ -985,6 +1043,7 @@
       document.getElementById('auth-modal').style.display = 'none';
       document.getElementById('admin-app').style.display = 'block';
       if(location.hash==='#india') document.getElementById('india').scrollIntoView();
+      if(location.hash==='#feedback') switchTab('feedback');
       renderPresetsTable();
       loadTelemetry(true);
       if (pollTimer) clearInterval(pollTimer);

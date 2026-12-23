@@ -94,4 +94,12 @@ Run `node --experimental-strip-types --test tests/funding.test.mjs` on Node 22.1
 
 ### Feedback preview and regional analytics
 
-Use `/research-funding/` for the standalone page. Feedback is a choice of three responses. The admin dashboard shows response counts, an interactive India map with a dynamic visit scale and state rankings for funding visits or all visits. The Cloudflare Pages function at `/api/region` returns coarse geography only. Page views exclude URL parameters. Unknown and international traffic are shown separately. Counts represent page loads and responses, not unique individuals. Production telemetry requires the existing Firestore analytics_events collection to accept the new fields and event names.
+Use `/research-funding/` for the standalone page. Feedback is a choice of three responses. The admin dashboard shows response counts, an interactive India map with a dynamic visit scale and state rankings for funding visits or all visits. The Cloudflare Pages function at `/api/region` returns coarse geography only. Page views exclude URL parameters. Unknown and international traffic are shown separately. Counts represent page loads and responses, not unique individuals. Visit analytics and legacy feedback use Firestore.
+
+### Research Funding Feedback
+
+Open `/admin/#feedback`. The tab combines legacy Firestore votes with new Cloudflare D1 responses. Legacy votes are counted as directory responses with unknown region. Helpful share is helpful votes divided by all responses. Day labels use IST. Select a grant or the directory to filter the charts and comments.
+
+Bind the D1 database as FEEDBACK in Pages production, apply migrations/001_feedback.sql, and configure FEEDBACK_ACCESS_HASH as the lowercase hexadecimal SHA-256 digest of a high-entropy private comments key. Keep the original key outside the repository. The PIN does not protect aggregate data. Comments require the private key and lock when switching tabs or logging out. Refresh to reload comments.
+
+One submission per browser identifier and subject is enforced by a unique database key. Clearing browser storage or changing devices creates a new identifier. Run tests with Node 22 using `node --experimental-sqlite --experimental-strip-types --test tests/*.mjs`.

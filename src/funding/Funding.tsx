@@ -1,3 +1,4 @@
+import { Feedback } from './Feedback';
 import { trackXamFixEvent } from '../utils/xamfixTelemetry';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -51,7 +52,6 @@ function matches(g: Grant, band: string) {
 
 export default function Funding() {
   const visited = useRef(false);
-  const [feedback, setFeedback] = useState('');
   useEffect(() => {
     if (visited.current) return;
     visited.current = true;
@@ -546,45 +546,7 @@ export default function Funding() {
         <p role="status" className="break-all">
           {notice}
         </p>
-        <section className="mt-6 rounded-2xl p-5 space-y-3 bg-[var(--xf-card)]" id="feedback">
-          <h3>Was this directory useful?</h3>
-          <p>
-            Choose one response. Your notes and saved grants stay on this
-            device.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                ['funding_helpful', 'Yes, helpful'],
-                ['funding_more_grants', 'Need more grants'],
-                ['funding_incorrect', 'Information looks incorrect'],
-              ] as const
-            ).map(([event, label]) => (
-              <button
-                key={event}
-                disabled={
-                  feedback === 'Sending…' ||
-                  feedback === 'Thanks for your feedback!'
-                }
-                onClick={async () => {
-                  setFeedback('Sending…');
-                  const ok = await trackXamFixEvent(event, {
-                    mode: 'funding',
-                    coreId: 'research-funding',
-                  });
-                  setFeedback(
-                    ok
-                      ? 'Thanks for your feedback!'
-                      : 'Could not send feedback. Please retry on the live site.',
-                  );
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <p role="status">{feedback}</p>
-        </section>
+        <Feedback key={detail?.id} initial={detail?.id ?? 'directory'} />
         <footer>
           We count visits by approximate region and collect the feedback option
           you select. Source · SVDC November 2026 circular. Agency links
