@@ -344,7 +344,7 @@
     </nav>
 
     <!-- Tab 1: Real-Time Analytics -->
-    <section id="tab-analytics"><p style="font-size:13px;color:var(--muted);margin:0 0 12px">Cloudflare D1 · Tracking since 24 Dec 2026. Earlier history remains in Firestore.</p>
+    <section id="tab-analytics"><p style="font-size:13px;color:var(--muted);margin:0 0 12px">Cloudflare D1 · Includes Firebase history from 14 Dec 2026. Sessions count browser sessions, not individual people. Older visits may lack a region.</p>
       <div class="ai-banner">
         <div class="ai-banner-head">
           <span class="ai-badge">✨ Cloudflare Workers AI Executive Summary</span>
@@ -894,7 +894,10 @@
       snapshot={period,cursor,events};
       return {events,active:result.active,prior:result.previous.map(r=>({...r,eventType:'page_view'}))};
     }
-    let feedbackPeriod = '7d';
+    let feedbackPeriod = new URLSearchParams(location.search).get('period') === 'all' ? 'all' : '7d';
+    document.getElementById('window-select').value=feedbackPeriod;
+    document.getElementById('fb-period').value=feedbackPeriod;
+    if(new URLSearchParams(location.search).get('scope')==='all') document.getElementById('region-scope').value='all';
     for(const id of ['window-select','fb-period']) document.getElementById(id).onchange=e=>{
       feedbackPeriod=e.target.value;
       document.getElementById('window-select').value=feedbackPeriod;
@@ -910,7 +913,7 @@
         const [report,feedback]=await Promise.all([analytics(period,requestId),feedbackRequest]);
         if(requestId!==generation)return;
         const {events:winEvents,active:activeCount,prior}=report;
-        allEvents=winEvents;
+        allEvents=[...winEvents].sort((a,b)=>b.ts-a.ts);
         const win=period;
         const priorVisits=prior.reduce((n,row)=>n+row.visits,0);
         const visits=priorVisits+winEvents.filter(e=>e.eventType==='page_view').length;

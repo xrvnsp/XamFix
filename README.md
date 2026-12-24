@@ -106,7 +106,7 @@ One submission per browser identifier and subject is enforced by a unique databa
 
 ### Free-tier analytics
 
-Apply migrations 001 through 003 to the Pages FEEDBACK D1 binding before publishing. The new admin dashboard reads D1 only. Older Firestore events remain in the original database. Prior D1 visit_counts rows contribute to page views and the map only. New page views are written once through /api/analytics.
+Apply migrations 001 through 003 to the Pages FEEDBACK D1 binding before publishing. The new admin dashboard reads D1 only. The 24 December 2026 migration copied 132 events dating from 14 December and archived 69 session snapshots. Originals remain in Firebase. Open `/admin/?period=all&scope=all#india` for the full history. Prior D1 visit_counts rows contribute to page views and the map only. New page views are written once through /api/analytics.
 
 Dashboard polling is every minute while visible. It fetches new event IDs only after the initial time window loads. Active sessions use a visible-tab heartbeat every 90 seconds and a two-minute cutoff. Reports use pseudonymous session tags and coarse breakdowns. Avoid sending personal information. Like the original dashboard, analytics are not confidential. Private feedback requires the separate access key.
 

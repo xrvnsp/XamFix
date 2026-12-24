@@ -52,7 +52,7 @@ window.fundingPanel = (() => {
     document.getElementById('funding-votes').textContent = response
       ? 'Funding feedback · ' + breakdown(data) : 'Feedback unavailable';
     el('status').textContent = [
-      !response ? 'Responses unavailable.' : 'Cloudflare feedback since 23 Dec 2026.',
+      !response ? 'Responses unavailable.' : 'Feedback collection began 23 Dec 2026. No earlier Firebase votes were found at migration.',
       'Updated ' + new Date().toLocaleTimeString(),
     ]
       .filter(Boolean)
