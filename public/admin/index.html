@@ -1044,6 +1044,7 @@
       } catch (err) {
         const result=await feedbackRequest;
         if(period!==feedbackPeriod)return;
+        fundingPanel.render(result,[],period,true);
         lastDigest=null;
         const message=err.message==='quota'?'Firestore read quota exceeded. Automatic retries are paused for five minutes.':'Visit data is unavailable. Retrying automatically.';
         document.getElementById('ai-summary-text').textContent=message;
@@ -1051,7 +1052,22 @@
         document.querySelectorAll('.kpi-value,#kpi-live-count,#sub-sessions,#sub-tours,#sub-kits').forEach(el=>el.textContent='—');
         document.querySelectorAll('#chart-devices,#chart-exams,#chart-sources').forEach(el=>el.textContent='Data unavailable');
         renderRegions([],message);
-        fundingPanel.render(result,[],period,true);
+        // Never add these to Firestore totals: both count the same page views.
+        try {
+          const response=await fetch('/api/visit-counts?period='+period,{cache:'no-store',signal:AbortSignal.timeout(6000)});
+          if(!response.ok)throw Error('Visit fallback unavailable');
+          const {rows}=await response.json();
+          if(period!==feedbackPeriod)return;
+          if(rows.length){
+            const first=Math.min(...rows.map(row=>row.first))*60000;
+            const coverage='Cloudflare only · First recorded visit '+new Date(first).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST · ';
+            renderRegions(rows.map(row=>({...row,eventType:'page_view'})),'',coverage);
+          }else{
+            renderRegions([], 'Cloudflare is waiting for new visits. Firestore history is unavailable.');
+          }
+        }catch{
+          // Keep the unavailable state. Feedback still loads independently.
+        }
       }
     }
 

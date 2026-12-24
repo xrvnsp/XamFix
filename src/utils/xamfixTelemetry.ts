@@ -95,9 +95,12 @@ function toFsFields(obj: Record<string, string | number | undefined>): Record<st
   return fields;
 }
 
-async function region() {
+async function region(mode?: string) {
   try {
-    const response = await fetch('/api/region', { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+        const scope = mode === 'funding' ? 'funding' : 'studio';
+    const response = await fetch('/api/visit-counts?mode=' + scope, {
+      method: 'POST', keepalive: true, signal: AbortSignal.timeout(2500),
+    });
     return (await response.json()).region || 'unknown';
   } catch {
     return 'unknown';
@@ -132,7 +135,7 @@ export async function trackXamFixEvent(
       slotKind: meta.slotKind,
       mode: meta.mode,
       page: window.location.pathname,
-      region: eventType === 'page_view' ? await region() : undefined,
+      region: eventType === 'page_view' ? await region(meta.mode) : undefined,
     }),
   };
 

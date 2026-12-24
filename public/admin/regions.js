@@ -216,10 +216,10 @@ geo('geo-reset').onclick = () => {
   fitMap();
 };
 
-window.renderRegions = function renderRegions(events, unavailable = '') {
+window.renderRegions = function renderRegions(events, unavailable = '', coverage = '') {
   const funding = events.filter((e) => e.mode === 'funding');
   const scope = geo('region-scope');
-  scope.onchange = () => renderRegions(events, unavailable);
+  scope.onchange = () => renderRegions(events, unavailable, coverage);
   const views = (scope.value === 'all' ? events : funding).filter(
     (e) => e.eventType === 'page_view',
   );
@@ -231,7 +231,7 @@ window.renderRegions = function renderRegions(events, unavailable = '') {
       ] || view.region;
     const key =
       Object.hasOwn(names, code) || code === 'outside' ? code : 'unknown';
-    counts.set(key, (counts.get(key) || 0) + 1);
+    counts.set(key, (counts.get(key) || 0) + (view.visits ?? 1));
   }
   rows = Object.entries(names)
     .map(([code, name]) => ({ code, name, count: counts.get(code) || 0 }))
@@ -270,9 +270,10 @@ window.renderRegions = function renderRegions(events, unavailable = '') {
   }
   fitMap();
   rank();
-  geo('region-meta').textContent =
-    number(views.length) +
-    (views.length === 1 ? ' total visit' : ' total visits') +
+  const visitTotal = views.reduce((n,view)=>n+(view.visits ?? 1),0);
+  geo('region-meta').textContent = coverage +
+    number(visitTotal) +
+    (visitTotal === 1 ? ' total visit' : ' total visits') +
     ' · ' +
     number(counts.get('outside') || 0) +
     ' outside India · ' +
