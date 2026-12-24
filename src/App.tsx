@@ -345,12 +345,7 @@ export function App() {
     });
   }, [selectedExam.id, selectedExam.name, selectedCoreId, studioMode]);
 
-  useEffect(() => {
-    return startXamFixSessionHeartbeat(() => ({
-      examName: studioMode === 'pdf' ? 'Counselling PDF' : selectedExam.name,
-      mode: studioMode,
-    }));
-  }, [selectedExam.name, studioMode]);
+  useEffect(startXamFixSessionHeartbeat, []);
 
   // Store uploaded image & edit settings per kind ('photo' | 'signature' | 'thumb') or slot key
   // Storing by `${exam.id}:${slot.id}` for settings and by `slot.kind` for source images

@@ -1,5 +1,5 @@
 import { Feedback } from './Feedback';
-import { trackXamFixEvent } from '../utils/xamfixTelemetry';
+import { trackXamFixEvent, startXamFixSessionHeartbeat } from '../utils/xamfixTelemetry';
 import { useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
@@ -51,6 +51,7 @@ function matches(g: Grant, band: string) {
 }
 
 export default function Funding() {
+  useEffect(startXamFixSessionHeartbeat, []);
   const visited = useRef(false);
   useEffect(() => {
     if (visited.current) return;

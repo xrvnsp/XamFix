@@ -94,12 +94,20 @@ Run `node --experimental-strip-types --test tests/funding.test.mjs` on Node 22.1
 
 ### Feedback preview and regional analytics
 
-Use `/research-funding/` for the standalone page. Feedback is a choice of three responses. The admin dashboard shows response counts, an interactive India map with a dynamic visit scale and state rankings for funding visits or all visits. The Cloudflare Pages function at `/api/region` returns coarse geography only. Page views exclude URL parameters. Unknown and international traffic are shown separately. Counts represent page loads and responses, not unique individuals. Visit analytics and legacy feedback use Firestore.
+Use `/research-funding/` for the standalone page. Feedback is a choice of three responses. The admin dashboard shows response counts, an interactive India map with a dynamic visit scale and state rankings for funding visits or all visits. The Cloudflare Pages function at `/api/region` returns coarse geography only. Page views exclude URL parameters. Unknown and international traffic are shown separately. Counts represent page loads and responses, not unique individuals. Visit analytics and new feedback use Cloudflare D1. Firebase Authentication remains in place.
 
 ### Research Funding Feedback
 
-Open `/admin/#feedback`. The tab combines legacy Firestore votes with new Cloudflare D1 responses. Legacy votes are counted as directory responses with unknown region. Helpful share is helpful votes divided by all responses. Day labels use IST. Select a grant or the directory to filter the charts and comments.
+Open `/admin/#feedback`. The tab shows D1 responses. Earlier Firestore votes remain in Firebase and are excluded from the dashboard. Helpful share is helpful votes divided by all responses. Day labels use IST. Select a grant or the directory to filter the charts and comments.
 
 Bind the D1 database as FEEDBACK in Pages production, apply migrations/001_feedback.sql, and configure FEEDBACK_ACCESS_HASH as the lowercase hexadecimal SHA-256 digest of a high-entropy private comments key. Keep the original key outside the repository. The PIN does not protect aggregate data. Comments require the private key and lock when switching tabs or logging out. Refresh to reload comments.
 
 One submission per browser identifier and subject is enforced by a unique database key. Clearing browser storage or changing devices creates a new identifier. Run tests with Node 22 using `node --experimental-sqlite --experimental-strip-types --test tests/*.mjs`.
+
+### Free-tier analytics
+
+Apply migrations 001 through 003 to the Pages FEEDBACK D1 binding before publishing. The new admin dashboard reads D1 only. Older Firestore events remain in the original database. Prior D1 visit_counts rows contribute to page views and the map only. New page views are written once through /api/analytics.
+
+Dashboard polling is every minute while visible. It fetches new event IDs only after the initial time window loads. Active sessions use a visible-tab heartbeat every 90 seconds and a two-minute cutoff. Reports use pseudonymous session tags and coarse breakdowns. Avoid sending personal information. Like the original dashboard, analytics are not confidential. Private feedback requires the separate access key.
+
+The Pages routing file limits function invocation to /api/* paths. Cloudflare Free has daily request and database limits. Check usage before expanding traffic. No scheduled paid services are required.

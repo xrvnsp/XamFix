@@ -37,7 +37,7 @@ window.fundingPanel = (() => {
       return null;
     }
   }
-  function render(response, events, period, legacyFailed = false) {
+  function render(response, period) {
     if (el('period').value !== period) return;
     if (response) {
       subjects = response.subjects;
@@ -48,34 +48,11 @@ window.fundingPanel = (() => {
         select.add(new Option(name, id));
       select.value = current;
     }
-    const legacy = events
-      .filter(
-        (e) =>
-          e.mode === 'funding' &&
-          typeof e.eventType === 'string' &&
-          e.eventType.startsWith('funding_') &&
-          Object.hasOwn(labels, e.eventType.slice(8)),
-      )
-      .map((e) => ({
-        subject: 'directory',
-        vote: e.eventType.slice(8),
-        day: day(e.ts),
-        n: 1,
-        region: 'unknown',
-      }));
-    data = [...(response?.rows || []), ...legacy];
-
-    document.getElementById('funding-votes').textContent =
-      'Funding feedback · ' +
-      breakdown(data) +
-      (!response || legacyFailed ? ' · Partial data' : '');
+    data = response?.rows || [];
+    document.getElementById('funding-votes').textContent = response
+      ? 'Funding feedback · ' + breakdown(data) : 'Feedback unavailable';
     el('status').textContent = [
-      !response ? 'New responses unavailable.' : '',
-      legacyFailed ? 'Earlier responses unavailable.' : '',
-      legacy.length
-        ? legacy.length +
-          ' earlier directory responses included without location.'
-        : '',
+      !response ? 'Responses unavailable.' : 'Cloudflare feedback since 23 Dec 2026.',
       'Updated ' + new Date().toLocaleTimeString(),
     ]
       .filter(Boolean)

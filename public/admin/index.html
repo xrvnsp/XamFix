@@ -344,7 +344,7 @@
     </nav>
 
     <!-- Tab 1: Real-Time Analytics -->
-    <section id="tab-analytics">
+    <section id="tab-analytics"><p style="font-size:13px;color:var(--muted);margin:0 0 12px">Cloudflare D1 · Tracking since 24 Dec 2026. Earlier history remains in Firestore.</p>
       <div class="ai-banner">
         <div class="ai-banner-head">
           <span class="ai-badge">✨ Cloudflare Workers AI Executive Summary</span>
@@ -363,12 +363,12 @@
 
       <div class="kpi-grid">
         <div class="kpi-card emerald">
-          <div class="kpi-label">Active Medicos <span class="pulse-dot"></span></div>
+          <div class="kpi-label">Active sessions <span class="pulse-dot"></span></div>
           <div class="kpi-value" id="val-active">0</div>
           <div class="kpi-subtext">Active in last 2 minutes</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Studio Visits <span>👁️</span></div>
+          <div class="kpi-label">Page Visits <span>👁️</span></div>
           <div class="kpi-value" id="val-visits">0</div>
           <div class="kpi-subtext" id="sub-sessions">0 unique sessions</div>
         </div>
@@ -670,8 +670,6 @@
   </div>
 
   <script src="/admin/india-paths.js"></script><script src="/admin/regions.js"></script><script src="/admin/feedback.js"></script><script>
-    const PROJECT_ID = 'xamfix-analytics';
-    const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
     const PRESET_LINKS = [
       { name: 'NEET PG (NBEMS)', cat: 'Medical PG', url: 'https://xamfix.pages.dev/?exam=neet-pg' },
@@ -685,7 +683,7 @@
     ];
 
     let allEvents = [];
-    let allSessions = [];
+
     let lastDigest = null;
     let pollTimer = null;
 
@@ -743,6 +741,8 @@
     }
 
     function handleLogout() {
+      generation++;
+      snapshot=null;
       fundingPanel.lock();
       localStorage.removeItem('xamfix_admin_auth');
       sessionStorage.removeItem('xamfix_admin_auth');
@@ -763,12 +763,6 @@
       document.getElementById('tab-presets').style.display = tab === 'presets' ? 'block' : 'none';
       document.getElementById('tab-video').style.display = tab === 'video' ? 'block' : 'none';
       if (tab === 'video') initVideoStudio();
-    }
-
-    function readField(fields, key) {
-      const f = fields?.[key];
-      if (!f) return '';
-      return f.stringValue ?? f.integerValue ?? f.timestampValue ?? '';
     }
 
     function getWindowCutoffMs(win) {
@@ -879,52 +873,26 @@
       }
     }
 
-    // Keep an in-memory snapshot. Subsequent polls stop at the last known event.
-    let snapshot=null, retryAt=0;
-    async function firestorePage(path) {
-      if(Date.now()<retryAt) throw Error('quota');
-      const response=await fetch(FIRESTORE_BASE+'/'+path,{cache:'no-store',signal:AbortSignal.timeout(12000)});
-      if(response.status===429){
-        retryAt=Date.now()+300000;
-        throw Error('quota');
-      }
-      if(!response.ok)throw Error('unavailable');
-      return response.json();
-    }
-    async function loadEventPages() {
-      const period=feedbackPeriod;
-      const cached=snapshot?.period===period?snapshot.documents:null;
-      const cutoff=getWindowCutoffMs(period);
-      const documents=[];
-      const params=new URLSearchParams({pageSize:cached?'10':'100',orderBy:'timestamp desc'});
-      do {
-        const page=await firestorePage('analytics_events?'+params);
-        const batch=page.documents||[];
-        const overlap=cached?.[0]?.name?batch.findIndex(d=>d.name===cached[0].name):-1;
-        if(overlap>=0){
-          documents.push(...batch.slice(0,overlap));
-          for(const d of cached)documents.push(d);
-          break;
-        }
-        documents.push(...batch);
-        const oldest=readField(documents.at(-1)?.fields||{},'timestamp');
-        if(!page.nextPageToken||(oldest&&Date.parse(oldest)<cutoff))break;
-        params.set('pageToken',page.nextPageToken);
-      }while(true);
-      snapshot={period,documents};
-      return snapshot;
-    }
-    async function recentSessions(){
-      const documents=[];
-      const params=new URLSearchParams({pageSize:'10',orderBy:'lastSeen desc'});
+    let snapshot=null;
+    let generation=0;
+    async function analytics(period,requestId){
+      const previous=snapshot?.period===period?snapshot:null;
+      let cursor=previous?.cursor||0;
+      const incoming=[];
+      let result;
       do{
-        const page=await firestorePage('active_sessions?'+params);
-        documents.push(...(page.documents||[]));
-        const oldest=readField(documents.at(-1)?.fields||{},'lastSeen');
-        if(!page.nextPageToken||Date.parse(oldest)<Date.now()-120000)break;
-        params.set('pageToken',page.nextPageToken);
-      }while(true);
-      return {documents};
+        const query=new URLSearchParams({period,after:String(cursor)});
+        const response=await fetch('/api/analytics?'+query,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+        if(!response.ok)throw Error('Analytics unavailable');
+        result=await response.json();
+        if(generation!==requestId)return;
+        incoming.push(...result.rows);
+        cursor=result.cursor;
+      }while(result.more);
+      const cutoff=getWindowCutoffMs(period);
+      const events=incoming.reverse().concat(previous?.events||[]).filter(e=>e.ts>=cutoff);
+      snapshot={period,cursor,events};
+      return {events,active:result.active,prior:result.previous.map(r=>({...r,eventType:'page_view'}))};
     }
     let feedbackPeriod = '7d';
     for(const id of ['window-select','fb-period']) document.getElementById(id).onchange=e=>{
@@ -935,57 +903,17 @@
       loadTelemetry(true);
     };
     async function loadTelemetry(triggerSummary = false) {
+      const requestId=++generation;
       const period=feedbackPeriod;
       const feedbackRequest=fundingPanel.load(period);
       try {
-        const [evRes, sesRes] = await Promise.all([
-          loadEventPages(),
-          recentSessions().catch(()=>null),
-        ]);
-        if(period!==feedbackPeriod)return;
-        const evJson = evRes;
-        const sesJson = sesRes || {};
-
-        const rawEvents = (evJson.documents || []).map((d) => {
-          const f = d.fields || {};
-          const tsStr = readField(f, 'timestamp') || d.createTime;
-          return {
-            site: readField(f, 'site'),
-            eventType: readField(f, 'eventType'),
-            sessionId: readField(f, 'sessionId'),
-            device: readField(f, 'device'),
-            browser: readField(f, 'browser'),
-            source: readField(f, 'source'),
-            examName: readField(f, 'examName'),
-            examId: readField(f, 'examId'),
-            region: readField(f, 'region'),
-            mode: readField(f, 'mode'),
-            ts: tsStr ? new Date(tsStr).getTime() : 0,
-          };
-        });
-
-        allEvents = rawEvents
-          .filter((e) => e.site === 'xamfix')
-          .sort((a, b) => b.ts - a.ts);
-
-        const now = Date.now();
-        allSessions = (sesJson.documents || [])
-          .map((d) => {
-            const f = d.fields || {};
-            const ls = readField(f, 'lastSeen') || d.updateTime;
-            return {
-              site: readField(f, 'site'),
-              lastSeen: ls ? new Date(ls).getTime() : 0,
-            };
-          })
-          .filter((s) => s.site === 'xamfix' && now - s.lastSeen < 120000);
-
-        const win = document.getElementById('window-select').value;
-        const cutoff = getWindowCutoffMs(win);
-        const winEvents = allEvents.filter((e) => e.ts >= cutoff);
-
-        const activeCount = sesRes ? allSessions.length : '—';
-        const visits = winEvents.filter((e) => e.eventType === 'page_view').length;
+        const [report,feedback]=await Promise.all([analytics(period,requestId),feedbackRequest]);
+        if(requestId!==generation)return;
+        const {events:winEvents,active:activeCount,prior}=report;
+        allEvents=winEvents;
+        const win=period;
+        const priorVisits=prior.reduce((n,row)=>n+row.visits,0);
+        const visits=priorVisits+winEvents.filter(e=>e.eventType==='page_view').length;
         const uniqueSessions = new Set(winEvents.map((e) => e.sessionId).filter(Boolean)).size;
         const singleDl = winEvents.filter((e) => e.eventType === 'download_single').length;
         const kitZips = winEvents.filter((e) => e.eventType === 'download_kit_zip').length;
@@ -1012,10 +940,10 @@
         const topSources = countBy(winEvents, (e) => e.source || 'Direct');
         const topDevices = countBy(winEvents, (e) => `${e.device || 'Unknown'} · ${e.browser || 'Browser'}`);
 
-        const feedback=await feedbackRequest;
+
         if(period!==feedbackPeriod)return;
-        renderRegions(winEvents);
-        fundingPanel.render(feedback,winEvents,period);
+        renderRegions(winEvents.concat(prior));
+        fundingPanel.render(feedback,period);
         renderBarList('chart-exams', topExams);
         renderBarList('chart-sources', topSources, 'cyan');
         renderBarList('chart-devices', topDevices, 'purple');
@@ -1025,7 +953,7 @@
           win === '24h' ? 'In the last 24 hours' : win === '7d' ? 'In the last 7 days' : 'Across all recorded time';
         lastDigest = {
           windowLabel,
-          totalEvents: winEvents.length,
+          totalEvents: winEvents.length + priorVisits,
           pageViews: visits,
           uniqueSessions,
           downloads: singleDl,
@@ -1038,39 +966,24 @@
           topSources: topSources.slice(0, 5),
         };
 
-        if (triggerSummary || document.getElementById('ai-summary-meta').textContent.includes('stored separately')) {
+        if (triggerSummary || document.getElementById('ai-summary-meta').textContent==='Retrying automatically.') {
           generateAiSummary(false);
         }
-      } catch (err) {
+      } catch {
         const result=await feedbackRequest;
-        if(period!==feedbackPeriod)return;
-        fundingPanel.render(result,[],period,true);
+        if(requestId!==generation)return;
+        fundingPanel.render(result,period);
         lastDigest=null;
-        const message=err.message==='quota'?'Firestore read quota exceeded. Automatic retries are paused for five minutes.':'Visit data is unavailable. Retrying automatically.';
+        const message='Cloudflare analytics temporarily unavailable.';
         document.getElementById('ai-summary-text').textContent=message;
-        document.getElementById('ai-summary-meta').textContent='New Research Funding feedback is stored separately.';
+        document.getElementById('ai-summary-meta').textContent='Retrying automatically.';
         document.querySelectorAll('.kpi-value,#kpi-live-count,#sub-sessions,#sub-tours,#sub-kits').forEach(el=>el.textContent='—');
         document.querySelectorAll('#chart-devices,#chart-exams,#chart-sources').forEach(el=>el.textContent='Data unavailable');
+        allEvents=[];
+        renderLogs();
         renderRegions([],message);
-        // Never add these to Firestore totals: both count the same page views.
-        try {
-          const response=await fetch('/api/visit-counts?period='+period,{cache:'no-store',signal:AbortSignal.timeout(6000)});
-          if(!response.ok)throw Error('Visit fallback unavailable');
-          const {rows}=await response.json();
-          if(period!==feedbackPeriod)return;
-          if(rows.length){
-            const first=Math.min(...rows.map(row=>row.first))*60000;
-            const coverage='Cloudflare only · First recorded visit '+new Date(first).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST · ';
-            renderRegions(rows.map(row=>({...row,eventType:'page_view'})),'',coverage);
-          }else{
-            renderRegions([], 'Cloudflare is waiting for new visits. Firestore history is unavailable.');
-          }
-        }catch{
-          // Keep the unavailable state. Feedback still loads independently.
-        }
       }
     }
-
     async function generateAiSummary(manual) {
       if (!lastDigest) return;
       const textEl = document.getElementById('ai-summary-text');

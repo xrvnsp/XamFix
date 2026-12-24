@@ -1,11 +1,5 @@
-const FIRESTORE_BASE =
-  'https://firestore.googleapis.com/v1/projects/xamfix-analytics/databases/(default)/documents';
-
 export type XamFixEventType =
   | 'page_view'
-  | 'funding_helpful'
-  | 'funding_more_grants'
-  | 'funding_incorrect'
   | 'exam_select'
   | 'download_single'
   | 'download_kit_zip'
@@ -30,8 +24,10 @@ function getSessionId(): string {
 
 function getDeviceType(): string {
   const ua = navigator.userAgent;
-  if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) return 'Tablet';
-  if (/Mobile|Android|iP(hone|od)|IEMobile|BlackBerry|Kindle/i.test(ua)) return 'Mobile';
+  if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua))
+    return 'Tablet';
+  if (/Mobile|Android|iP(hone|od)|IEMobile|BlackBerry|Kindle/i.test(ua))
+    return 'Mobile';
   return 'Desktop';
 }
 
@@ -52,59 +48,42 @@ function getTrafficSource(): string {
   const ua = navigator.userAgent;
   const ref = (document.referrer || '').toLowerCase();
   const params = new URLSearchParams(window.location.search);
-  const utm = (params.get('utm_source') || params.get('ref') || '').toLowerCase();
+  const utm = (
+    params.get('utm_source') ||
+    params.get('ref') ||
+    ''
+  ).toLowerCase();
 
-  if (utm.includes('wa') || utm.includes('whatsapp') || /whatsapp/i.test(ua) || ref.includes('wa.me') || ref.includes('whatsapp')) {
+  if (
+    utm.includes('wa') ||
+    utm.includes('whatsapp') ||
+    /whatsapp/i.test(ua) ||
+    ref.includes('wa.me') ||
+    ref.includes('whatsapp')
+  ) {
     return 'WhatsApp';
   }
-  if (utm.includes('tg') || utm.includes('telegram') || /telegram/i.test(ua) || ref.includes('t.me') || ref.includes('telegram')) {
+  if (
+    utm.includes('tg') ||
+    utm.includes('telegram') ||
+    /telegram/i.test(ua) ||
+    ref.includes('t.me') ||
+    ref.includes('telegram')
+  ) {
     return 'Telegram';
   }
-  if (utm.includes('ig') || utm.includes('insta') || /instagram/i.test(ua) || ref.includes('instagram')) {
+  if (
+    utm.includes('ig') ||
+    utm.includes('insta') ||
+    /instagram/i.test(ua) ||
+    ref.includes('instagram')
+  ) {
     return 'Instagram';
   }
   if (utm.includes('reddit') || ref.includes('reddit.com')) return 'Reddit';
   if (ref.includes('google.')) return 'Google Search';
   if (ref.includes('github.com')) return 'GitHub';
-  if (ref) {
-    try {
-      return new URL(ref).hostname.replace(/^www\./, '');
-    } catch {
-      return 'Referral';
-    }
-  }
-  return 'Direct';
-}
-
-type FirestoreValue =
-  | { stringValue: string }
-  | { integerValue: string }
-  | { timestampValue: string };
-
-function toFsFields(obj: Record<string, string | number | undefined>): Record<string, FirestoreValue> {
-  const fields: Record<string, FirestoreValue> = {};
-  for (const [k, v] of Object.entries(obj)) {
-    if (v === undefined) continue;
-    if (typeof v === 'number') {
-      fields[k] = { integerValue: String(Math.round(v)) };
-    } else {
-      fields[k] = { stringValue: v };
-    }
-  }
-  fields.timestamp = { timestampValue: new Date().toISOString() };
-  return fields;
-}
-
-async function region(mode?: string) {
-  try {
-        const scope = mode === 'funding' ? 'funding' : 'studio';
-    const response = await fetch('/api/visit-counts?mode=' + scope, {
-      method: 'POST', keepalive: true, signal: AbortSignal.timeout(2500),
-    });
-    return (await response.json()).region || 'unknown';
-  } catch {
-    return 'unknown';
-  }
+  return ref ? 'Referral' : 'Direct';
 }
 
 export async function trackXamFixEvent(
@@ -115,69 +94,59 @@ export async function trackXamFixEvent(
     coreId?: string;
     slotKind?: string;
     mode?: string;
-  } = {}
+  } = {},
 ): Promise<boolean> {
-  if (typeof window === 'undefined' || window.location.pathname.startsWith('/admin')) return false;
-  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return false;
+  if (
+    typeof window === 'undefined' ||
+    window.location.pathname.startsWith('/admin')
+  )
+    return false;
+  if (
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1'
+  )
+    return false;
 
-  const sessionId = getSessionId();
-  const payload = {
-    fields: toFsFields({
-      site: 'xamfix',
-      eventType,
-      sessionId,
-      device: getDeviceType(),
-      browser: getBrowserName(),
-      source: getTrafficSource(),
-      examId: meta.examId,
-      examName: meta.examName,
-      coreId: meta.coreId,
-      slotKind: meta.slotKind,
-      mode: meta.mode,
-      page: window.location.pathname,
-      region: eventType === 'page_view' ? await region(meta.mode) : undefined,
-    }),
-  };
-
-  return fetch(`${FIRESTORE_BASE}/analytics_events`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    keepalive: true,
-  }).then(response => response.ok).catch(() => false);
+  return send({
+    eventType,
+    sessionId: getSessionId(),
+    device: getDeviceType(),
+    browser: getBrowserName(),
+    source: getTrafficSource(),
+    examId: meta.examId,
+    examName: meta.examName,
+    mode: meta.mode,
+  });
 }
 
-export function startXamFixSessionHeartbeat(getContext: () => { examName: string; mode: string }): () => void {
-  if (typeof window === 'undefined' || window.location.pathname.startsWith('/admin')) return () => {};
-  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return () => {};
+function send(body: Record<string, string | undefined>) {
+  return fetch('/api/analytics', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    keepalive: true,
+  })
+    .then((response) => response.ok)
+    .catch(() => false);
+}
 
-  const sessionId = getSessionId();
+export function startXamFixSessionHeartbeat(): () => void {
+  if (
+    typeof window === 'undefined' ||
+    location.pathname.startsWith('/admin') ||
+    ['localhost', '127.0.0.1'].includes(location.hostname)
+  )
+    return () => {};
   const ping = () => {
-    if (document.visibilityState === 'hidden') return;
-    const ctx = getContext();
-    const nowIso = new Date().toISOString();
-    fetch(`${FIRESTORE_BASE}/active_sessions/${encodeURIComponent(sessionId)}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        fields: {
-          site: { stringValue: 'xamfix' },
-          sessionId: { stringValue: sessionId },
-          device: { stringValue: getDeviceType() },
-          browser: { stringValue: getBrowserName() },
-          source: { stringValue: getTrafficSource() },
-          examName: { stringValue: ctx.examName },
-          mode: { stringValue: ctx.mode },
-          lastSeen: { timestampValue: nowIso },
-        },
-      }),
-      keepalive: true,
-    }).catch(() => {
-      // non-blocking
-    });
+    if (document.visibilityState === 'visible')
+      void send({ eventType: 'heartbeat', sessionId: getSessionId() });
   };
-
-  ping();
-  const timer = window.setInterval(ping, 45000);
-  return () => window.clearInterval(timer);
+  const first = window.setTimeout(ping, 0);
+  const timer = window.setInterval(ping, 90000);
+  document.addEventListener('visibilitychange', ping);
+  return () => {
+    clearTimeout(first);
+    clearInterval(timer);
+    document.removeEventListener('visibilitychange', ping);
+  };
 }
