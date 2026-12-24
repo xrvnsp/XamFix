@@ -195,3 +195,5 @@
     max-height: 270px;
   }
 }
+.geo-unavailable :is(.geo-tools,#geo-scale,#geo-find,#geo-tip,#region-map > g[aria-hidden]) { display:none; }
+.geo-unavailable #region-map {pointer-events:none}

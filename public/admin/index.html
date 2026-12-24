@@ -879,22 +879,53 @@
       }
     }
 
+    // Keep an in-memory snapshot. Subsequent polls stop at the last known event.
+    let snapshot=null, retryAt=0;
+    async function firestorePage(path) {
+      if(Date.now()<retryAt) throw Error('quota');
+      const response=await fetch(FIRESTORE_BASE+'/'+path,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+      if(response.status===429){
+        retryAt=Date.now()+300000;
+        throw Error('quota');
+      }
+      if(!response.ok)throw Error('unavailable');
+      return response.json();
+    }
     async function loadEventPages() {
-      const documents = [];
-      const cutoff = getWindowCutoffMs(document.getElementById('window-select').value);
-      const params = new URLSearchParams({pageSize:'500',orderBy:'timestamp desc'});
+      const period=feedbackPeriod;
+      const cached=snapshot?.period===period?snapshot.documents:null;
+      const cutoff=getWindowCutoffMs(period);
+      const documents=[];
+      const params=new URLSearchParams({pageSize:cached?'10':'100',orderBy:'timestamp desc'});
       do {
-        const response = await fetch(FIRESTORE_BASE+'/analytics_events?'+params);
-        if(!response.ok) throw Error('Unable to fetch events');
-        const page = await response.json();
-        documents.push(...(page.documents || []));
-        const oldest = readField(documents.at(-1)?.fields || {}, 'timestamp');
-        if(!page.nextPageToken || (oldest && Date.parse(oldest)<cutoff)) break;
+        const page=await firestorePage('analytics_events?'+params);
+        const batch=page.documents||[];
+        const overlap=cached?.[0]?.name?batch.findIndex(d=>d.name===cached[0].name):-1;
+        if(overlap>=0){
+          documents.push(...batch.slice(0,overlap));
+          for(const d of cached)documents.push(d);
+          break;
+        }
+        documents.push(...batch);
+        const oldest=readField(documents.at(-1)?.fields||{},'timestamp');
+        if(!page.nextPageToken||(oldest&&Date.parse(oldest)<cutoff))break;
         params.set('pageToken',page.nextPageToken);
-      } while(true);
+      }while(true);
+      snapshot={period,documents};
+      return snapshot;
+    }
+    async function recentSessions(){
+      const documents=[];
+      const params=new URLSearchParams({pageSize:'10',orderBy:'lastSeen desc'});
+      do{
+        const page=await firestorePage('active_sessions?'+params);
+        documents.push(...(page.documents||[]));
+        const oldest=readField(documents.at(-1)?.fields||{},'lastSeen');
+        if(!page.nextPageToken||Date.parse(oldest)<Date.now()-120000)break;
+        params.set('pageToken',page.nextPageToken);
+      }while(true);
       return {documents};
     }
-
     let feedbackPeriod = '7d';
     for(const id of ['window-select','fb-period']) document.getElementById(id).onchange=e=>{
       feedbackPeriod=e.target.value;
@@ -909,11 +940,11 @@
       try {
         const [evRes, sesRes] = await Promise.all([
           loadEventPages(),
-          fetch(`${FIRESTORE_BASE}/active_sessions?pageSize=100`),
+          recentSessions().catch(()=>null),
         ]);
         if(period!==feedbackPeriod)return;
         const evJson = evRes;
-        const sesJson = await sesRes.json();
+        const sesJson = sesRes || {};
 
         const rawEvents = (evJson.documents || []).map((d) => {
           const f = d.fields || {};
@@ -953,7 +984,7 @@
         const cutoff = getWindowCutoffMs(win);
         const winEvents = allEvents.filter((e) => e.ts >= cutoff);
 
-        const activeCount = allSessions.length;
+        const activeCount = sesRes ? allSessions.length : '—';
         const visits = winEvents.filter((e) => e.eventType === 'page_view').length;
         const uniqueSessions = new Set(winEvents.map((e) => e.sessionId).filter(Boolean)).size;
         const singleDl = winEvents.filter((e) => e.eventType === 'download_single').length;
@@ -1007,13 +1038,20 @@
           topSources: topSources.slice(0, 5),
         };
 
-        if (triggerSummary) {
+        if (triggerSummary || document.getElementById('ai-summary-meta').textContent.includes('stored separately')) {
           generateAiSummary(false);
         }
       } catch (err) {
-        if(period===feedbackPeriod) fundingPanel.render(await feedbackRequest,[],period,true);
-        document.getElementById('ai-summary-text').textContent =
-          'Hi sp! Could not reach Firestore telemetry right now.';
+        const result=await feedbackRequest;
+        if(period!==feedbackPeriod)return;
+        lastDigest=null;
+        const message=err.message==='quota'?'Firestore read quota exceeded. Automatic retries are paused for five minutes.':'Visit data is unavailable. Retrying automatically.';
+        document.getElementById('ai-summary-text').textContent=message;
+        document.getElementById('ai-summary-meta').textContent='New Research Funding feedback is stored separately.';
+        document.querySelectorAll('.kpi-value,#kpi-live-count,#sub-sessions,#sub-tours,#sub-kits').forEach(el=>el.textContent='—');
+        document.querySelectorAll('#chart-devices,#chart-exams,#chart-sources').forEach(el=>el.textContent='Data unavailable');
+        renderRegions([],message);
+        fundingPanel.render(result,[],period,true);
       }
     }
 
@@ -1044,10 +1082,11 @@
       document.getElementById('admin-app').style.display = 'block';
       if(location.hash==='#india') document.getElementById('india').scrollIntoView();
       if(location.hash==='#feedback') switchTab('feedback');
+      renderRegions([], 'Loading visits…');
       renderPresetsTable();
       loadTelemetry(true);
       if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(() => loadTelemetry(false), 30000);
+      pollTimer = setInterval(() => { if (!document.hidden) loadTelemetry(false); }, 60000);
     }
 
     if (

@@ -216,10 +216,10 @@ geo('geo-reset').onclick = () => {
   fitMap();
 };
 
-window.renderRegions = function renderRegions(events) {
+window.renderRegions = function renderRegions(events, unavailable = '') {
   const funding = events.filter((e) => e.mode === 'funding');
   const scope = geo('region-scope');
-  scope.onchange = () => renderRegions(events);
+  scope.onchange = () => renderRegions(events, unavailable);
   const views = (scope.value === 'all' ? events : funding).filter(
     (e) => e.eventType === 'page_view',
   );
@@ -278,14 +278,16 @@ window.renderRegions = function renderRegions(events) {
     ' outside India · ' +
     number(counts.get('unknown') || 0) +
     ' unknown or historical';
-  const votes = (type) =>
-    funding.filter((e) => e.eventType === 'funding_' + type).length;
-  geo('funding-votes').textContent =
-    'Funding feedback · ' +
-    votes('helpful') +
-    ' helpful · ' +
-    votes('more_grants') +
-    ' want more grants · ' +
-    votes('incorrect') +
-    ' flagged information';
+  // Keep the outlines visible without presenting missing data as zero visits.
+  const panel=geo('india');
+  panel.classList.toggle('geo-unavailable',!!unavailable);
+  mapSvg.toggleAttribute('inert',!!unavailable);
+  scope.disabled=!!unavailable;
+  if(unavailable){
+    geo('region-meta').textContent=unavailable;
+    geo('geo-summary').textContent='Regional visits unavailable';
+    geo('region-ranking').replaceChildren();
+    tip.hidden=true;
+    for(const [code,path] of shapes)path.setAttribute('aria-label',names[code]);
+  }
 };
