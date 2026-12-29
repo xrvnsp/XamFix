@@ -25,3 +25,16 @@ test('tracker validates stages and IDs before importing', () => {
   assert.throws(()=>parseTracker(JSON.stringify(data),grants));
   assert.equal(new Set(grants.map(g=>g.id)).size,grants.length);
 });
+
+test('CATCH 2.0 extended deadline and existing tracker records', () => {
+  const catch2 = grants.find(g => g.id === 'catch-2');
+  const at = time => status(catch2, Date.parse(time + '+05:30')).label;
+  assert.equal(at('2026-12-29T12:00'), 'Open');
+  assert.equal(at('2027-01-15T23:58'), 'Closing today');
+  assert.equal(at('2027-01-16T00:00'), 'Closed');
+  const ics = calendar(catch2).replace(/\r\n /g, '');
+  assert.match(ics, /DTSTART:20270115T182900Z/);
+  assert.ok(ics.includes('URL:https://aikosh.indiaai.gov.in/home/competitions/details/d4e8d5dc-e19a-4ebc-a3d7-23082e5ca532'));
+  const saved = {'catch-2':{stage:'Preparing', notes:'Existing notes'}};
+  assert.deepEqual(parseTracker(JSON.stringify(saved), grants), saved);
+});

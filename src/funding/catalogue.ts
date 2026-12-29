@@ -120,17 +120,17 @@ export const grants: Grant[] = [
     lakhs: [0, 50],
     profile: ['Organisations'],
     eligibility:
-      'Organisations developing AI solutions for cancer care. Check the call for entity requirements. The closing date comes from the PIB announcement.',
+      'Eligible Indian-registered organisations developing AI solutions for cancer care at TRL 5 or higher, including head and neck/oral cancer (Track B1). Individuals and unregistered teams are ineligible. IndiaAI extended the deadline to 15 January 2027; check AIKosh for the current call and full requirements.',
     topics: ['AI', 'Oncology'],
     ideas: [],
     opens: '2026-12-01',
-    due: '2026-12-22',
+    due: '2027-01-15',
     cutoff: '23:59',
     links: {
-      'PIB announcement':
-        'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2344747&lang=1&reg=48',
-      AIKosh:
+      'AIKosh — current call and application':
         'https://aikosh.indiaai.gov.in/home/competitions/details/d4e8d5dc-e19a-4ebc-a3d7-23082e5ca532',
+      'PIB announcement (original call)':
+        'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2344747&lang=1&reg=48',
     },
   },
   {
