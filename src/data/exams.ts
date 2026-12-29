@@ -52,6 +52,8 @@ export interface MedicalExamPreset {
   category: Exclude<ExamCategory, 'all'>;
   accentColor: string;
   cycleNote: string;
+  sourceLinks?: { label: string; url: string }[];
+  applicationHelp?: string;
   slots: DocumentSlotSpec[];
 }
 
@@ -70,8 +72,8 @@ export const EXAM_CORES: ExamCore[] = [
     id: 'medical',
     label: 'Medical',
     tagline: 'MBBS, PG, Super Specialty & Govt',
-    examples: 'NEET PG · INI-CET · NEET UG · FMGE · UPSC CMS · ESIC',
-    examIds: ['neet-pg', 'ini-cet', 'neet-ug', 'fmge', 'neet-ss', 'upsc-cms', 'esic-imo'],
+    examples: 'NEET PG · INI-CET · NEET UG · FMGE · CUET PG · UPSC CMS · ESIC',
+    examIds: ['neet-pg', 'ini-cet', 'neet-ug', 'fmge', 'neet-ss', 'upsc-cms', 'esic-imo', 'cuet-pg'],
   },
   {
     id: 'dental',
@@ -91,8 +93,8 @@ export const EXAM_CORES: ExamCore[] = [
     id: 'nursing',
     label: 'Nursing & Allied',
     tagline: 'NORCET, B.Sc Nursing & Paramedical',
-    examples: 'AIIMS NORCET · AIIMS B.Sc / Paramedical',
-    examIds: ['aiims-norcet', 'aiims-ug'],
+    examples: 'AIIMS NORCET · AIIMS B.Sc / Paramedical · CUET PG',
+    examIds: ['aiims-norcet', 'aiims-ug', 'cuet-pg'],
   },
   {
     id: 'custom',
@@ -110,7 +112,7 @@ export function getDefaultCoreForExam(examId: string): ExamCoreId {
 
 export const EXAM_CATEGORIES: { id: ExamCategory; label: string; description: string }[] = [
   { id: 'all', label: 'All Exams', description: 'Complete medical, dental & counselling library' },
-  { id: 'pg', label: 'Medical PG & SS', description: 'NEET PG, INI-CET, NEET SS' },
+  { id: 'pg', label: 'Medical PG & SS', description: 'NEET PG, INI-CET, NEET SS, CUET PG' },
   { id: 'dental', label: 'Dental (MDS / ADC)', description: 'NEET MDS, INI-CET MDS, Army Dental Corps' },
   { id: 'counselling', label: 'MCC & State', description: 'MCC AIQ, KEA, MahaCET, TN Medical' },
   { id: 'ug', label: 'UG & Allied', description: 'NEET UG (MBBS/BDS), AIIMS B.Sc / Paramedical' },
@@ -197,6 +199,79 @@ export const MEDICAL_EXAMS: MedicalExamPreset[] = [
           'Draw a 3.5 × 1.5 cm box on white paper and press left thumb with blue/black ink pad.',
           'Ensure ridge lines are sharp and not smudged or over-inked.',
           'Keep file size within 50–80 KB in JPG/JPEG format.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cuet-pg',
+    name: 'CUET PG 2027',
+    fullName: 'Common University Entrance Test (Postgraduate) — Life Sciences & Allied programmes',
+    body: 'NTA',
+    category: 'pg',
+    accentColor: 'cyan',
+    cycleNote: 'Applications: 21 Dec 2026 – 11 Jan 2027, 11:50 PM IST',
+    sourceLinks: [
+      {
+        label: 'CUET PG official application page',
+        url: 'https://nta.gov.in/exams/cuet-pg/',
+      },
+      {
+        label: 'Official application notice',
+        url: 'https://nta.ac.in/Download/Notice/Notice_20261221224400.pdf#page=1',
+      },
+      {
+        label: 'Official bulletin · upload specs (PDF page 7)',
+        url: 'https://nta.gov.in/uploads/Information_Bulletion_of_CUET_PG_2027_e9d18801d9.pdf#page=7',
+      },
+    ],
+    applicationHelp:
+      'NTA also requires a separate live photo captured on its application portal. If applicable, disability/UDID and difficulty-in-writing certificates must be readable PDFs of 50–300 KB; use the PDF tool with a 300 KB maximum and verify the output is at least 50 KB. NTA specifies file sizes, not pixel dimensions or DPI; the canvases here are suggested export sizes.',
+    slots: [
+      {
+        id: 'photo',
+        label: 'Passport Photograph',
+        shortLabel: 'Photo',
+        kind: 'photo',
+        widthPx: 413,
+        heightPx: 531,
+        physicalDim: 'Suggested: 3.5 × 4.5 cm',
+        dpi: 300,
+        minKB: 10,
+        maxKB: 200,
+        recommendedKB: 100,
+        format: 'image/jpeg',
+        formatLabel: 'JPG / JPEG',
+        defaultFilename: 'CUET_PG_2027_Photograph',
+        supportsNameDate: false,
+        rules: [
+          'Upload a recent colour passport-size photograph against a white background.',
+          'Show 80% of the face, including ears, without a mask.',
+          'The scanned photo must be a clearly legible JPG/JPEG of 10–200 KB.',
+          'A separate live photograph is captured during the NTA application; this file does not replace it.',
+          'Canvas dimensions and DPI are XamFix suggestions, not NTA requirements.',
+        ],
+      },
+      {
+        id: 'signature',
+        label: 'Candidate Signature',
+        shortLabel: 'Signature',
+        kind: 'signature',
+        widthPx: 413,
+        heightPx: 177,
+        physicalDim: 'Suggested: 3.5 × 1.5 cm',
+        dpi: 300,
+        minKB: 10,
+        maxKB: 50,
+        recommendedKB: 30,
+        format: 'image/jpeg',
+        formatLabel: 'JPG / JPEG',
+        defaultFilename: 'CUET_PG_2027_Signature',
+        supportsNameDate: false,
+        rules: [
+          'Upload a clearly legible scanned copy of your signature.',
+          'The signature must be a JPG/JPEG between 10 and 50 KB.',
+          'Canvas dimensions and DPI are XamFix suggestions, not NTA requirements.',
         ],
       },
     ],

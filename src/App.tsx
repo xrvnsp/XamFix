@@ -1023,6 +1023,29 @@ export function App() {
                   <p className="text-[14px] text-[#7a7a7a] dark:text-[#cccccc] mt-1">
                     {selectedExam.fullName}
                   </p>
+                  {selectedExam.sourceLinks && (
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[12px]">
+                      {selectedExam.sourceLinks.map((source) => (
+                        <a
+                          key={source.url}
+                          href={source.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[var(--xf-accent)] underline underline-offset-2"
+                        >
+                          {source.label}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  {selectedExam.applicationHelp && (
+                    <p className="mt-2 text-[12px] leading-relaxed text-[#7a7a7a] dark:text-[#cccccc]">
+                      {selectedExam.applicationHelp}{' '}
+                      <a href="?mode=pdf" target="_blank" rel="noopener noreferrer" className="text-[var(--xf-accent)] underline underline-offset-2">
+                        Open PDF tool
+                      </a>
+                    </p>
+                  )}
                 </div>
 
                 {!currentSource && (
